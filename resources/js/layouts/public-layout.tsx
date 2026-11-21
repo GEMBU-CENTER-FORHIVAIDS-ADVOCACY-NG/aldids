@@ -15,6 +15,8 @@ import {
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
+import { appContainerClass } from '@/lib/layout';
+import { cn } from '@/lib/utils';
 import { contact, home } from '@/routes';
 import { index as projectsIndex } from '@/routes/projects';
 import type { SocialLink } from '@/types/portfolio';
@@ -122,7 +124,7 @@ export default function PublicLayout({
                         : 'border-transparent bg-transparent'
                 }`}
             >
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className={appContainerClass}>
                     <div className="flex h-16 items-center justify-between">
                         <Wordmark />
 
@@ -209,7 +211,10 @@ export default function PublicLayout({
                 {isMobileMenuOpen && (
                     <div className="border-t bg-background/95 backdrop-blur-md md:hidden">
                         <nav
-                            className="mx-auto flex max-w-7xl flex-col px-4 py-4 sm:px-6"
+                            className={cn(
+                                appContainerClass,
+                                'flex flex-col py-4',
+                            )}
                             aria-label="Mobile navigation"
                         >
                             {navItems.map((item, index) => (
@@ -258,7 +263,7 @@ export default function PublicLayout({
 
             {/* Footer */}
             <footer className="border-t border-border bg-card/30">
-                <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+                <div className={cn(appContainerClass, 'py-14')}>
                     <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
                         <div className="lg:col-span-2">
                             <Wordmark />
