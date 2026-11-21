@@ -17,6 +17,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useState } from 'react';
+import type { Paginated } from '@/types/portfolio';
 
 interface Message {
     id: number;
@@ -30,24 +31,7 @@ interface Message {
 }
 
 interface MessagesIndexProps {
-    messages: {
-        data: Message[];
-        links: {
-            first: string;
-            last: string;
-            prev: string | null;
-            next: string | null;
-        };
-        meta: {
-            current_page: number;
-            from: number;
-            last_page: number;
-            path: string;
-            per_page: number;
-            to: number;
-            total: number;
-        };
-    };
+    messages: Paginated<Message>;
     filters: {
         current: string | null;
         search: string | null;
@@ -302,24 +286,29 @@ export default function MessagesIndex({
                 )}
 
                 {/* Pagination */}
-                {messages.meta.last_page > 1 && (
-                    <div className="flex justify-center">
-                        <div className="flex gap-2">
-                            {messages.links.prev && (
-                                <Button variant="outline" size="sm" asChild>
-                                    <a href={messages.links.prev}>Previous</a>
-                                </Button>
-                            )}
-                            <span className="flex items-center px-4 text-sm text-muted-foreground">
-                                Page {messages.meta.current_page} of{' '}
-                                {messages.meta.last_page}
-                            </span>
-                            {messages.links.next && (
-                                <Button variant="outline" size="sm" asChild>
-                                    <a href={messages.links.next}>Next</a>
-                                </Button>
-                            )}
-                        </div>
+                {messages.last_page > 1 && (
+                    <div className="pagination-bar flex flex-wrap items-center justify-center gap-2 border border-border">
+                        {messages.prev_page_url ? (
+                            <Button variant="outline" size="sm" asChild>
+                                <a href={messages.prev_page_url}>Previous</a>
+                            </Button>
+                        ) : (
+                            <Button variant="outline" size="sm" disabled>
+                                Previous
+                            </Button>
+                        )}
+                        <span className="px-2 text-sm text-muted-foreground">
+                            Page {messages.current_page} of {messages.last_page}
+                        </span>
+                        {messages.next_page_url ? (
+                            <Button variant="outline" size="sm" asChild>
+                                <a href={messages.next_page_url}>Next</a>
+                            </Button>
+                        ) : (
+                            <Button variant="outline" size="sm" disabled>
+                                Next
+                            </Button>
+                        )}
                     </div>
                 )}
 

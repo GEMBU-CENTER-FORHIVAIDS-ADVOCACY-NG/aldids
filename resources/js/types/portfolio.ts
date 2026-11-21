@@ -120,14 +120,17 @@ export type SiteSetting = {
     availability_label: string | null;
 };
 
+export type PaginatorLink = {
+    url: string | null;
+    label: string;
+    page: number | null;
+    active: boolean;
+};
+
+/** Shape Laravel paginators actually have when serialized through Inertia. */
 export type Paginated<T> = {
     data: T[];
-    links: {
-        first: string | null;
-        last: string | null;
-        prev: string | null;
-        next: string | null;
-    };
+    links: PaginatorLink[];
     current_page: number;
     first_page_url: string | null;
     from: number | null;
