@@ -5,19 +5,14 @@ import {
     useForm,
     type InertiaFormProps,
 } from '@inertiajs/react';
-import {
-    ArrowLeft,
-    Calendar,
-    Eye,
-    ExternalLink,
-    Plus,
-    Trash2,
-} from 'lucide-react';
+import { Calendar, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState, type ComponentType } from 'react';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
+import { AdminFormActions } from '@/components/admin/admin-form-actions';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { EmptyState } from '@/components/admin/empty-state';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -39,11 +34,21 @@ interface CredentialFormData {
     sort_order: string;
 }
 
-interface CredentialFieldsProps {
-    form: InertiaFormProps<CredentialFormData>;
-}
+const emptyForm: CredentialFormData = {
+    institution: '',
+    title: '',
+    description: '',
+    start_date: '',
+    end_date: '',
+    credential_url: '',
+    sort_order: '0',
+};
 
-function CredentialFields({ form }: CredentialFieldsProps) {
+function CredentialFields({
+    form,
+}: {
+    form: InertiaFormProps<CredentialFormData>;
+}) {
     const bind = (field: keyof CredentialFormData) => ({
         name: field,
         value: form.data[field],
@@ -141,15 +146,7 @@ export function CredentialManager({
     const [showForm, setShowForm] = useState(false);
     const base = `/admin/${resource}`;
 
-    const form = useForm<CredentialFormData>({
-        institution: '',
-        title: '',
-        description: '',
-        start_date: '',
-        end_date: '',
-        credential_url: '',
-        sort_order: '0',
-    });
+    const form = useForm<CredentialFormData>({ ...emptyForm });
 
     const handleCreate = (event: React.FormEvent) => {
         event.preventDefault();
@@ -172,38 +169,40 @@ export function CredentialManager({
             <Head title={plural} />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <Heading
-                        title={plural}
-                        description={`Manage your ${plural.toLowerCase()}`}
-                    />
-                    <Button onClick={() => setShowForm(!showForm)}>
-                        <Plus className="mr-2 size-4" />
-                        {showForm ? 'Cancel' : `Add ${singular}`}
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    title={plural}
+                    description={`Manage your ${plural.toLowerCase()}`}
+                    actions={
+                        <Button
+                            variant={showForm ? 'outline' : 'default'}
+                            onClick={() => setShowForm(!showForm)}
+                        >
+                            <Plus className="size-4" />
+                            {showForm ? 'Close form' : `Add ${singular}`}
+                        </Button>
+                    }
+                />
 
                 {showForm && (
-                    <Card className="border-primary/20">
+                    <Card className="admin-form-card">
                         <CardContent className="space-y-4 pt-6">
-                            <CredentialFields form={form} />
-                            <div className="flex gap-2">
-                                <Button
-                                    type="submit"
-                                    disabled={form.processing}
-                                    onClick={handleCreate}
-                                >
-                                    {form.processing
-                                        ? 'Saving...'
-                                        : `Create ${singular}`}
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setShowForm(false)}
-                                >
-                                    Cancel
-                                </Button>
-                            </div>
+                            <form onSubmit={handleCreate} className="space-y-4">
+                                <CredentialFields form={form} />
+                                <AdminFormActions
+                                    processing={form.processing}
+                                    submitLabel={`Create ${singular}`}
+                                    cancelHref={base}
+                                    extra={
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            onClick={() => setShowForm(false)}
+                                        >
+                                            Close form
+                                        </Button>
+                                    }
+                                />
+                            </form>
                         </CardContent>
                     </Card>
                 )}
@@ -216,17 +215,12 @@ export function CredentialManager({
                         actionHref={`${base}/create`}
                     />
                 ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                         {items.map((item) => (
-                            <Card
-                                key={item.id}
-                                className="transition-all hover:-translate-y-0.5 hover:shadow-md"
-                            >
-                                <CardContent className="flex items-start justify-between gap-4 p-5">
+                            <Card key={item.id} className="admin-card">
+                                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
                                     <div className="flex min-w-0 flex-1 items-start gap-4">
-                                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                                            <Icon className="size-5 text-primary" />
-                                        </div>
+                                        <AdminIconTile icon={Icon} />
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <p className="font-semibold">
@@ -239,6 +233,7 @@ export function CredentialManager({
                                                         }
                                                         target="_blank"
                                                         rel="noopener noreferrer"
+                                                        aria-label="View credential"
                                                         title="View credential"
                                                     >
                                                         <ExternalLink className="size-3.5 text-muted-foreground hover:text-primary" />
@@ -259,7 +254,7 @@ export function CredentialManager({
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="flex shrink-0 items-center gap-1">
+                                    <div className="admin-inline-actions shrink-0">
                                         <Button
                                             variant="ghost"
                                             size="icon"
@@ -268,9 +263,10 @@ export function CredentialManager({
                                         >
                                             <Link
                                                 href={`${base}/${item.id}`}
+                                                aria-label="Edit"
                                                 title="Edit"
                                             >
-                                                <Eye className="size-4" />
+                                                <Pencil className="size-4" />
                                             </Link>
                                         </Button>
                                         <Button
@@ -278,6 +274,7 @@ export function CredentialManager({
                                             size="icon"
                                             className="h-8 w-8"
                                             onClick={() => setDeleteId(item.id)}
+                                            aria-label="Delete"
                                             title="Delete"
                                         >
                                             <Trash2 className="size-4 text-destructive" />
@@ -305,29 +302,75 @@ export function CredentialManager({
     );
 }
 
-interface CredentialCreateFormProps {
-    resource: CredentialResource;
+interface CredentialFormPageProps {
     singular: string;
-    plural: string;
     icon: ComponentType<{ className?: string }>;
+}
+
+function CredentialFormCard({
+    singular,
+    icon: Icon,
+    eyebrow,
+    title,
+    description,
+    form,
+    onSubmit,
+    submitLabel,
+    cancelHref,
+}: CredentialFormPageProps & {
+    eyebrow: string;
+    title: string;
+    description: string;
+    form: InertiaFormProps<CredentialFormData>;
+    onSubmit: (event: React.FormEvent) => void;
+    submitLabel: string;
+    cancelHref: string;
+}) {
+    return (
+        <>
+            <AdminPageHeader
+                eyebrow={eyebrow}
+                title={title}
+                description={description}
+                backHref={cancelHref}
+            />
+            <form onSubmit={onSubmit} className="space-y-6">
+                <Card className="section-card">
+                    <CardHeader>
+                        <div className="flex items-center gap-3">
+                            <AdminIconTile icon={Icon} />
+                            <div>
+                                <CardTitle className="text-lg">
+                                    {singular} Details
+                                </CardTitle>
+                                <p className="text-sm text-muted-foreground">
+                                    Institution, dates, and credential link
+                                </p>
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <CredentialFields form={form} />
+                    </CardContent>
+                </Card>
+                <AdminFormActions
+                    processing={form.processing}
+                    submitLabel={submitLabel}
+                    cancelHref={cancelHref}
+                />
+            </form>
+        </>
+    );
 }
 
 export function CredentialCreateForm({
     resource,
     singular,
     plural,
-    icon: Icon,
+    icon,
 }: CredentialCreateFormProps) {
     const base = `/admin/${resource}`;
-    const form = useForm<CredentialFormData>({
-        institution: '',
-        title: '',
-        description: '',
-        start_date: '',
-        end_date: '',
-        credential_url: '',
-        sort_order: '0',
-    });
+    const form = useForm<CredentialFormData>({ ...emptyForm });
 
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
@@ -338,54 +381,27 @@ export function CredentialCreateForm({
         <>
             <Head title={`Add ${singular}`} />
             <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href={base}>
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </Button>
-                    <Heading
-                        title={`Add ${singular}`}
-                        description={`Create a new ${singular.toLowerCase()} entry`}
-                    />
-                </div>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <div className="flex items-center gap-3">
-                                <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
-                                    <Icon className="size-5 text-primary" />
-                                </div>
-                                <div>
-                                    <CardTitle className="text-lg">
-                                        {singular} Details
-                                    </CardTitle>
-                                    <p className="text-sm text-muted-foreground">
-                                        Add a new entry to your{' '}
-                                        {plural.toLowerCase()}
-                                    </p>
-                                </div>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <CredentialFields form={form} />
-                        </CardContent>
-                    </Card>
-
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing
-                                ? 'Saving...'
-                                : `Create ${singular}`}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href={base}>Cancel</Link>
-                        </Button>
-                    </div>
-                </form>
+                <CredentialFormCard
+                    singular={singular}
+                    icon={icon}
+                    eyebrow="New"
+                    title={`Add ${singular}`}
+                    description={`Create a new ${singular.toLowerCase()} entry in your ${plural.toLowerCase()}.`}
+                    form={form}
+                    onSubmit={handleSubmit}
+                    submitLabel={`Create ${singular}`}
+                    cancelHref={base}
+                />
             </div>
         </>
     );
+}
+
+interface CredentialCreateFormProps {
+    resource: CredentialResource;
+    singular: string;
+    plural: string;
+    icon: ComponentType<{ className?: string }>;
 }
 
 interface CredentialEditFormProps {
@@ -399,7 +415,7 @@ export function CredentialEditForm({
     item,
     resource,
     singular,
-    icon: Icon,
+    icon,
 }: CredentialEditFormProps) {
     const base = `/admin/${resource}`;
     const form = useForm<CredentialFormData>({
@@ -421,48 +437,17 @@ export function CredentialEditForm({
         <>
             <Head title={`Edit ${singular}`} />
             <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href={base}>
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </Button>
-                    <Heading
-                        title={`Edit ${singular}`}
-                        description={`Update ${singular.toLowerCase()} details`}
-                    />
-                </div>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <div className="flex items-center gap-3">
-                                <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
-                                    <Icon className="size-5 text-primary" />
-                                </div>
-                                <div>
-                                    <CardTitle className="text-lg">
-                                        {singular} Details
-                                    </CardTitle>
-                                    <p className="text-sm text-muted-foreground">
-                                        Institution, dates, and credential link
-                                    </p>
-                                </div>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <CredentialFields form={form} />
-                        </CardContent>
-                    </Card>
-
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing ? 'Saving...' : 'Update'}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href={base}>Cancel</Link>
-                        </Button>
-                    </div>
-                </form>
+                <CredentialFormCard
+                    singular={singular}
+                    icon={icon}
+                    eyebrow="Edit"
+                    title={`Edit ${singular}`}
+                    description={`Update ${singular.toLowerCase()} details`}
+                    form={form}
+                    onSubmit={handleSubmit}
+                    submitLabel="Save changes"
+                    cancelHref={base}
+                />
             </div>
         </>
     );

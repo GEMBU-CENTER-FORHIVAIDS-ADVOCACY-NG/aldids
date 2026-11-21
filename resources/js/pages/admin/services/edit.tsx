@@ -1,14 +1,16 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
-import { ArrowLeft, Eye, Wrench } from 'lucide-react';
-import Heading from '@/components/heading';
+import { Eye, Wrench } from 'lucide-react';
+import { AdminFormActions } from '@/components/admin/admin-form-actions';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
 
 interface ServiceEditProps {
     service: {
@@ -37,25 +39,18 @@ export default function ServicesEdit({ service }: ServiceEditProps) {
         <>
             <Head title={`Edit ${service.title}`} />
             <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href="/admin/services">
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </Button>
-                    <Heading
-                        title={`Edit ${service.title}`}
-                        description="Update service details"
-                    />
-                </div>
+                <AdminPageHeader
+                    eyebrow="Edit"
+                    title={`Edit ${service.title}`}
+                    description="Update service details"
+                    backHref="/admin/services"
+                />
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Service Info */}
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950">
-                                    <Wrench className="size-5 text-blue-600 dark:text-blue-400" />
-                                </div>
+                                <AdminIconTile icon={Wrench} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Service Details
@@ -124,14 +119,11 @@ export default function ServicesEdit({ service }: ServiceEditProps) {
                         </CardContent>
                     </Card>
 
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing ? 'Saving...' : 'Update'}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href="/admin/services">Cancel</Link>
-                        </Button>
-                    </div>
+                    <AdminFormActions
+                        processing={form.processing}
+                        submitLabel="Save changes"
+                        cancelHref="/admin/services"
+                    />
                 </form>
             </div>
         </>

@@ -1,7 +1,8 @@
 import { Head, router } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import { Download, Eye, Search, Star, Trash2 } from 'lucide-react';
-import Heading from '@/components/heading';
+import { NewBadge, SpamBadge } from '@/components/admin/admin-badges';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { EmptyState } from '@/components/admin/empty-state';
 import { Badge } from '@/components/ui/badge';
@@ -99,20 +100,21 @@ export default function MessagesIndex({
             <Head title="Messages" />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <Heading
-                        title="Messages"
-                        description="View contact form submissions"
-                    />
-                    <a
-                        href={`/admin/messages/export${filters.current ? `?filter=${filters.current}` : ''}${filters.search ? `&search=${filters.search}` : ''}`}
-                    >
-                        <Button variant="outline" size="sm">
-                            <Download className="mr-2 size-4" />
-                            Export CSV
+                <AdminPageHeader
+                    eyebrow="Inbox"
+                    title="Messages"
+                    description="View contact form submissions"
+                    actions={
+                        <Button variant="outline" size="sm" asChild>
+                            <a
+                                href={`/admin/messages/export${filters.current ? `?filter=${filters.current}` : ''}${filters.search ? `&search=${filters.search}` : ''}`}
+                            >
+                                <Download className="size-4" />
+                                Export CSV
+                            </a>
                         </Button>
-                    </a>
-                </div>
+                    }
+                />
 
                 {/* Filters */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -223,11 +225,8 @@ export default function MessagesIndex({
                         {messages.data.map((message) => (
                             <div
                                 key={message.id}
-                                className={`group flex items-center justify-between rounded-lg border p-4 transition-all hover:-translate-y-px hover:shadow-md ${
-                                    !message.is_read
-                                        ? 'border-l-4 border-l-primary bg-primary/5'
-                                        : ''
-                                }`}
+                                className="admin-list-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                                data-unread={!message.is_read}
                             >
                                 <div className="flex min-w-0 flex-1 items-center gap-3">
                                     <Checkbox
@@ -248,31 +247,14 @@ export default function MessagesIndex({
                                             >
                                                 {message.subject}
                                             </p>
-                                            {!message.is_read && (
-                                                <Badge
-                                                    variant="default"
-                                                    className="shrink-0"
-                                                >
-                                                    New
-                                                </Badge>
-                                            )}
+                                            {!message.is_read && <NewBadge />}
                                             {message.is_starred && (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="shrink-0"
-                                                >
-                                                    <Star className="mr-1 size-3" />
+                                                <Badge variant="secondary">
+                                                    <Star />
                                                     Starred
                                                 </Badge>
                                             )}
-                                            {message.is_spam && (
-                                                <Badge
-                                                    variant="destructive"
-                                                    className="shrink-0"
-                                                >
-                                                    Spam
-                                                </Badge>
-                                            )}
+                                            {message.is_spam && <SpamBadge />}
                                         </div>
                                         <p className="truncate text-sm text-muted-foreground">
                                             {message.name} · {message.email}
@@ -285,7 +267,7 @@ export default function MessagesIndex({
                                             message.created_at,
                                         ).toLocaleDateString()}
                                     </p>
-                                    <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                                    <div className="admin-inline-actions">
                                         <Button
                                             variant="ghost"
                                             size="icon"
@@ -294,6 +276,7 @@ export default function MessagesIndex({
                                         >
                                             <Link
                                                 href={`/admin/messages/${message.id}`}
+                                                aria-label="View"
                                                 title="View"
                                             >
                                                 <Eye className="size-4" />
@@ -306,6 +289,7 @@ export default function MessagesIndex({
                                             onClick={() =>
                                                 setDeleteId(message.id)
                                             }
+                                            aria-label="Delete"
                                             title="Delete"
                                         >
                                             <Trash2 className="size-4 text-destructive" />

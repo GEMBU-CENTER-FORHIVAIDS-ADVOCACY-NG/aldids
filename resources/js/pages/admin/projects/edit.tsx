@@ -1,7 +1,6 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
 import {
-    ArrowLeft,
     Calendar,
     Code,
     Hash,
@@ -13,7 +12,8 @@ import {
     Upload,
     Video,
 } from 'lucide-react';
-import Heading from '@/components/heading';
+import { AdminFormActions } from '@/components/admin/admin-form-actions';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useState } from 'react';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
 
 interface Skill {
     id: number;
@@ -129,26 +130,19 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
             <Head title={`Edit ${project.title}`} />
 
             <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href="/admin/projects">
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </Button>
-                    <Heading
-                        title={`Edit ${project.title}`}
-                        description="Update project details"
-                    />
-                </div>
+                <AdminPageHeader
+                    eyebrow="Edit"
+                    title={`Edit ${project.title}`}
+                    description="Update project details"
+                    backHref="/admin/projects"
+                />
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Basic Info */}
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950">
-                                    <Type className="size-5 text-blue-600 dark:text-blue-400" />
-                                </div>
+                                <AdminIconTile icon={Type} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Basic Information
@@ -205,9 +199,7 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950">
-                                    <LinkIcon className="size-5 text-emerald-600 dark:text-emerald-400" />
-                                </div>
+                                <AdminIconTile icon={LinkIcon} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Links & Media
@@ -275,9 +267,7 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950">
-                                    <Calendar className="size-5 text-purple-600 dark:text-purple-400" />
-                                </div>
+                                <AdminIconTile icon={Calendar} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Role & Timeline
@@ -340,9 +330,7 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950">
-                                    <Star className="size-5 text-amber-600 dark:text-amber-400" />
-                                </div>
+                                <AdminIconTile icon={Star} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Status & Visibility
@@ -403,9 +391,7 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-50 dark:bg-cyan-950">
-                                    <Code className="size-5 text-cyan-600 dark:text-cyan-400" />
-                                </div>
+                                <AdminIconTile icon={Code} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Tech Stack
@@ -473,23 +459,18 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                         </CardContent>
                     </Card>
 
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing ? 'Saving...' : 'Update Project'}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href="/admin/projects">Cancel</Link>
-                        </Button>
-                    </div>
+                    <AdminFormActions
+                        processing={form.processing}
+                        submitLabel="Save changes"
+                        cancelHref="/admin/projects"
+                    />
                 </form>
 
                 {/* Image Gallery */}
                 <Card>
                     <CardHeader>
                         <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-950">
-                                <ImageIcon className="size-5 text-rose-600 dark:text-rose-400" />
-                            </div>
+                            <AdminIconTile icon={ImageIcon} />
                             <div>
                                 <CardTitle className="text-lg">
                                     Gallery Images
@@ -506,7 +487,7 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                                 {project.images.map((image) => (
                                     <div
                                         key={image.id}
-                                        className="group relative overflow-hidden rounded-lg border"
+                                        className="relative overflow-hidden border border-border"
                                     >
                                         <img
                                             src={`/storage/${image.path}`}
@@ -516,10 +497,12 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                                         <Button
                                             variant="destructive"
                                             size="icon"
-                                            className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100"
+                                            className="absolute top-2 right-2 size-8"
                                             onClick={() =>
                                                 setDeleteImageId(image.id)
                                             }
+                                            aria-label="Remove image"
+                                            title="Remove image"
                                         >
                                             <Trash2 className="size-4" />
                                         </Button>

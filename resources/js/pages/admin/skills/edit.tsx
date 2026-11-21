@@ -1,14 +1,16 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
-import { ArrowLeft, Eye, Star, Type } from 'lucide-react';
-import Heading from '@/components/heading';
+import { Eye, Star, Type } from 'lucide-react';
+import { AdminFormActions } from '@/components/admin/admin-form-actions';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
 
 interface SkillEditProps {
     skill: {
@@ -42,26 +44,19 @@ export default function SkillsEdit({ skill }: SkillEditProps) {
             <Head title={`Edit ${skill.name}`} />
 
             <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href="/admin/skills">
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </Button>
-                    <Heading
-                        title={`Edit ${skill.name}`}
-                        description="Update skill details"
-                    />
-                </div>
+                <AdminPageHeader
+                    eyebrow="Edit"
+                    title={`Edit ${skill.name}`}
+                    description="Update skill details"
+                    backHref="/admin/skills"
+                />
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Basic Info */}
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950">
-                                    <Type className="size-5 text-blue-600 dark:text-blue-400" />
-                                </div>
+                                <AdminIconTile icon={Type} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Basic Information
@@ -119,9 +114,7 @@ export default function SkillsEdit({ skill }: SkillEditProps) {
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950">
-                                    <Star className="size-5 text-amber-600 dark:text-amber-400" />
-                                </div>
+                                <AdminIconTile icon={Star} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Proficiency
@@ -149,9 +142,9 @@ export default function SkillsEdit({ skill }: SkillEditProps) {
                                 />
                                 {skill.proficiency !== null && (
                                     <div className="flex items-center gap-2">
-                                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                                        <div className="h-2 flex-1 overflow-hidden bg-muted">
                                             <div
-                                                className="h-full rounded-full bg-blue-600"
+                                                className="h-full bg-primary"
                                                 style={{
                                                     width: `${skill.proficiency}%`,
                                                 }}
@@ -187,14 +180,11 @@ export default function SkillsEdit({ skill }: SkillEditProps) {
                         </CardContent>
                     </Card>
 
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing ? 'Saving...' : 'Update Skill'}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href="/admin/skills">Cancel</Link>
-                        </Button>
-                    </div>
+                    <AdminFormActions
+                        processing={form.processing}
+                        submitLabel="Save changes"
+                        cancelHref="/admin/skills"
+                    />
                 </form>
             </div>
         </>

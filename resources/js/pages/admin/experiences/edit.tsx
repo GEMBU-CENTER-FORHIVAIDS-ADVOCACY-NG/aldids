@@ -1,14 +1,16 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
-import { ArrowLeft, Briefcase, Calendar, MapPin, Type } from 'lucide-react';
-import Heading from '@/components/heading';
+import { Briefcase, Calendar, MapPin, Type } from 'lucide-react';
+import { AdminFormActions } from '@/components/admin/admin-form-actions';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
 
 interface ExperienceEditProps {
     experience: {
@@ -45,25 +47,18 @@ export default function ExperiencesEdit({ experience }: ExperienceEditProps) {
         <>
             <Head title={`Edit ${experience.position}`} />
             <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href="/admin/experiences">
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </Button>
-                    <Heading
-                        title={`Edit ${experience.position}`}
-                        description="Update experience details"
-                    />
-                </div>
+                <AdminPageHeader
+                    eyebrow="Edit"
+                    title={`Edit ${experience.position}`}
+                    description="Update experience details"
+                    backHref="/admin/experiences"
+                />
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Position Info */}
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950">
-                                    <Briefcase className="size-5 text-blue-600 dark:text-blue-400" />
-                                </div>
+                                <AdminIconTile icon={Briefcase} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Position Details
@@ -125,9 +120,7 @@ export default function ExperiencesEdit({ experience }: ExperienceEditProps) {
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950">
-                                    <Calendar className="size-5 text-emerald-600 dark:text-emerald-400" />
-                                </div>
+                                <AdminIconTile icon={Calendar} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Employment Period
@@ -196,9 +189,7 @@ export default function ExperiencesEdit({ experience }: ExperienceEditProps) {
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950">
-                                    <Type className="size-5 text-purple-600 dark:text-purple-400" />
-                                </div>
+                                <AdminIconTile icon={Type} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Description
@@ -225,14 +216,11 @@ export default function ExperiencesEdit({ experience }: ExperienceEditProps) {
                         </CardContent>
                     </Card>
 
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing ? 'Saving...' : 'Update'}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href="/admin/experiences">Cancel</Link>
-                        </Button>
-                    </div>
+                    <AdminFormActions
+                        processing={form.processing}
+                        submitLabel="Save changes"
+                        cancelHref="/admin/experiences"
+                    />
                 </form>
             </div>
         </>

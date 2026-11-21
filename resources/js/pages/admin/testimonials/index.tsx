@@ -1,11 +1,11 @@
 import { Head, router } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
 import { Link } from '@inertiajs/react';
-import { Eye, EyeOff, MessageSquare, Plus, Trash2 } from 'lucide-react';
-import Heading from '@/components/heading';
+import { Eye, MessageSquare, Plus, Trash2 } from 'lucide-react';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { EmptyState } from '@/components/admin/empty-state';
-import { Badge } from '@/components/ui/badge';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useState } from 'react';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
+import { VisibilityBadge } from '@/components/admin/admin-badges';
 
 interface Testimonial {
     id: number;
@@ -61,19 +63,20 @@ export default function TestimonialsIndex({
         <>
             <Head title="Testimonials" />
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <Heading
-                        title="Testimonials"
-                        description="Manage client testimonials"
-                    />
-                    <Button onClick={() => setShowForm(!showForm)}>
-                        <Plus className="mr-2 size-4" />
-                        {showForm ? 'Cancel' : 'Add Testimonial'}
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    eyebrow="Content"
+                    title="Testimonials"
+                    description="Manage client testimonials"
+                    actions={
+                        <Button onClick={() => setShowForm(!showForm)}>
+                            <Plus className="size-4" />
+                            {showForm ? 'Cancel' : 'Add Testimonial'}
+                        </Button>
+                    }
+                />
 
                 {showForm && (
-                    <Card className="border-primary/20">
+                    <Card className="admin-form-card">
                         <CardContent className="pt-6">
                             <form onSubmit={handleCreate} className="space-y-4">
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -162,17 +165,14 @@ export default function TestimonialsIndex({
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2">
                         {testimonials.map((t) => (
-                            <Card
-                                key={t.id}
-                                className="group transition-all hover:-translate-y-0.5 hover:shadow-md"
-                            >
+                            <Card key={t.id} className="admin-card">
                                 <CardContent className="p-5">
                                     <div className="space-y-3">
                                         <div className="flex items-start justify-between">
-                                            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950">
-                                                <MessageSquare className="size-5 text-amber-600 dark:text-amber-400" />
-                                            </div>
-                                            <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                                            <AdminIconTile
+                                                icon={MessageSquare}
+                                            />
+                                            <div className="admin-inline-actions">
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
@@ -181,6 +181,7 @@ export default function TestimonialsIndex({
                                                 >
                                                     <Link
                                                         href={`/admin/testimonials/${t.id}`}
+                                                        aria-label="Edit"
                                                         title="Edit"
                                                     >
                                                         <Eye className="size-3.5" />
@@ -193,6 +194,7 @@ export default function TestimonialsIndex({
                                                     onClick={() =>
                                                         setDeleteId(t.id)
                                                     }
+                                                    aria-label="Delete"
                                                     title="Delete"
                                                 >
                                                     <Trash2 className="size-3.5 text-destructive" />
@@ -215,23 +217,9 @@ export default function TestimonialsIndex({
                                             </div>
                                         </div>
                                         <div>
-                                            {t.is_visible ? (
-                                                <Badge
-                                                    variant="default"
-                                                    className="text-xs"
-                                                >
-                                                    <Eye className="mr-1 size-3" />
-                                                    Visible
-                                                </Badge>
-                                            ) : (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="text-xs"
-                                                >
-                                                    <EyeOff className="mr-1 size-3" />
-                                                    Hidden
-                                                </Badge>
-                                            )}
+                                            <VisibilityBadge
+                                                visible={t.is_visible}
+                                            />
                                         </div>
                                     </div>
                                 </CardContent>

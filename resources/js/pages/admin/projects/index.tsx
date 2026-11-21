@@ -1,9 +1,9 @@
 import { Head, router } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
-import { ExternalLink, Eye, ImageOff, Plus, Star, Trash2 } from 'lucide-react';
-import Heading from '@/components/heading';
+import { ExternalLink, Eye, ImageOff, Plus, Trash2 } from 'lucide-react';
+import { FeaturedBadge, StatusBadge } from '@/components/admin/admin-badges';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/admin/empty-state';
@@ -37,18 +37,19 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
             <Head title="Projects" />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <Heading
-                        title="Projects"
-                        description="Manage your portfolio projects"
-                    />
-                    <Button asChild>
-                        <Link href="/admin/projects/create">
-                            <Plus className="mr-2 size-4" />
-                            Add Project
-                        </Link>
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    eyebrow="Content"
+                    title="Projects"
+                    description="Manage your portfolio projects"
+                    actions={
+                        <Button asChild>
+                            <Link href="/admin/projects/create">
+                                <Plus className="size-4" />
+                                Add Project
+                            </Link>
+                        </Button>
+                    }
+                />
 
                 {projects.length === 0 ? (
                     <EmptyState
@@ -62,7 +63,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                         {projects.map((project) => (
                             <Card
                                 key={project.id}
-                                className="group overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                                className="admin-card overflow-hidden"
                             >
                                 {/* Thumbnail */}
                                 <div className="relative aspect-video overflow-hidden bg-muted">
@@ -70,7 +71,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                         <img
                                             src={`/storage/${project.thumbnail}`}
                                             alt={project.title}
-                                            className="size-full object-cover transition-transform group-hover:scale-105"
+                                            className="size-full object-cover"
                                         />
                                     ) : (
                                         <div className="flex size-full items-center justify-center">
@@ -79,16 +80,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                     )}
                                     {/* Status overlay */}
                                     <div className="absolute top-3 right-3">
-                                        <Badge
-                                            variant={
-                                                project.status === 'published'
-                                                    ? 'default'
-                                                    : 'secondary'
-                                            }
-                                            className="shadow-sm"
-                                        >
-                                            {project.status}
-                                        </Badge>
+                                        <StatusBadge status={project.status} />
                                     </div>
                                 </div>
 
@@ -101,13 +93,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                                     {project.title}
                                                 </h3>
                                                 {project.is_featured && (
-                                                    <Badge
-                                                        variant="secondary"
-                                                        className="shrink-0"
-                                                    >
-                                                        <Star className="mr-1 size-3" />
-                                                        Featured
-                                                    </Badge>
+                                                    <FeaturedBadge />
                                                 )}
                                             </div>
                                             <p className="mt-1 text-xs text-muted-foreground">
@@ -124,7 +110,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                         </p>
 
                                         {/* Actions */}
-                                        <div className="flex items-center gap-1 border-t pt-2">
+                                        <div className="admin-inline-actions border-t pt-2">
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
@@ -135,6 +121,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                                     href={`/${project.slug}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
+                                                    aria-label="View live"
                                                     title="View live"
                                                 >
                                                     <ExternalLink className="size-3.5" />
@@ -148,6 +135,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                             >
                                                 <Link
                                                     href={`/admin/projects/${project.id}`}
+                                                    aria-label="Edit"
                                                     title="Edit"
                                                 >
                                                     <Eye className="size-3.5" />
@@ -161,6 +149,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                                 onClick={() =>
                                                     setDeleteId(project.id)
                                                 }
+                                                aria-label="Delete"
                                                 title="Delete"
                                             >
                                                 <Trash2 className="size-3.5" />

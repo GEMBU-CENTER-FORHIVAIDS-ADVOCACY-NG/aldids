@@ -1,14 +1,16 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
-import { ArrowLeft, Eye, MessageSquare, User } from 'lucide-react';
-import Heading from '@/components/heading';
+import { Eye, MessageSquare, User } from 'lucide-react';
+import { AdminFormActions } from '@/components/admin/admin-form-actions';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
 
 interface TestimonialEditProps {
     testimonial: {
@@ -41,25 +43,18 @@ export default function TestimonialsEdit({
         <>
             <Head title={`Edit Testimonial`} />
             <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href="/admin/testimonials">
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </Button>
-                    <Heading
-                        title="Edit Testimonial"
-                        description="Update testimonial details"
-                    />
-                </div>
+                <AdminPageHeader
+                    eyebrow="Edit"
+                    title={'Edit Testimonial'}
+                    description="Update testimonial details"
+                    backHref="/admin/testimonials"
+                />
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Author Info */}
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950">
-                                    <User className="size-5 text-blue-600 dark:text-blue-400" />
-                                </div>
+                                <AdminIconTile icon={User} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Author Information
@@ -107,9 +102,7 @@ export default function TestimonialsEdit({
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950">
-                                    <MessageSquare className="size-5 text-amber-600 dark:text-amber-400" />
-                                </div>
+                                <AdminIconTile icon={MessageSquare} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Testimonial Quote
@@ -156,14 +149,11 @@ export default function TestimonialsEdit({
                         </CardContent>
                     </Card>
 
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing ? 'Saving...' : 'Update'}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href="/admin/testimonials">Cancel</Link>
-                        </Button>
-                    </div>
+                    <AdminFormActions
+                        processing={form.processing}
+                        submitLabel="Save changes"
+                        cancelHref="/admin/testimonials"
+                    />
                 </form>
             </div>
         </>

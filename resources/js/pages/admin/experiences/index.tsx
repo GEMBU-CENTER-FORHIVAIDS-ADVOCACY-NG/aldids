@@ -2,17 +2,19 @@ import { Head, router } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
 import { Link } from '@inertiajs/react';
 import { Building2, Calendar, Eye, MapPin, Plus, Trash2 } from 'lucide-react';
-import Heading from '@/components/heading';
+import { useState } from 'react';
+import { CurrentBadge } from '@/components/admin/admin-badges';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { EmptyState } from '@/components/admin/empty-state';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useState } from 'react';
+import { formatDateRange } from '@/lib/portfolio';
 
 interface Experience {
     id: number;
@@ -67,19 +69,20 @@ export default function ExperiencesIndex({
             <Head title="Experience" />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <Heading
-                        title="Experience"
-                        description="Manage your work experience"
-                    />
-                    <Button onClick={() => setShowForm(!showForm)}>
-                        <Plus className="mr-2 size-4" />
-                        {showForm ? 'Cancel' : 'Add Experience'}
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    eyebrow="Content"
+                    title="Experience"
+                    description="Manage your work experience"
+                    actions={
+                        <Button onClick={() => setShowForm(!showForm)}>
+                            <Plus className="size-4" />
+                            {showForm ? 'Cancel' : 'Add Experience'}
+                        </Button>
+                    }
+                />
 
                 {showForm && (
-                    <Card className="border-primary/20">
+                    <Card className="admin-form-card">
                         <CardContent className="pt-6">
                             <form onSubmit={handleCreate} className="space-y-4">
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -209,28 +212,18 @@ export default function ExperiencesIndex({
                 ) : (
                     <div className="space-y-4">
                         {experiences.map((exp) => (
-                            <Card
-                                key={exp.id}
-                                className="group transition-all hover:-translate-y-0.5 hover:shadow-md"
-                            >
+                            <Card key={exp.id} className="admin-card">
                                 <CardContent className="p-5">
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="flex min-w-0 flex-1 items-start gap-4">
-                                            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950">
-                                                <Building2 className="size-5 text-blue-600 dark:text-blue-400" />
-                                            </div>
+                                            <AdminIconTile icon={Building2} />
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <p className="font-semibold">
                                                         {exp.position}
                                                     </p>
                                                     {exp.is_current && (
-                                                        <Badge
-                                                            variant="secondary"
-                                                            className="shrink-0"
-                                                        >
-                                                            Current
-                                                        </Badge>
+                                                        <CurrentBadge />
                                                     )}
                                                 </div>
                                                 <p className="text-sm text-muted-foreground">
@@ -245,17 +238,16 @@ export default function ExperiencesIndex({
                                                 <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                                                     <Calendar className="size-3" />
                                                     <span>
-                                                        {new Date(
+                                                        {formatDateRange(
                                                             exp.start_date,
-                                                        ).toLocaleDateString()}
-                                                        {exp.end_date
-                                                            ? ` - ${new Date(exp.end_date).toLocaleDateString()}`
-                                                            : ' - Present'}
+                                                            exp.end_date,
+                                                            exp.is_current,
+                                                        )}
                                                     </span>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                                        <div className="admin-inline-actions shrink-0">
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
@@ -264,6 +256,7 @@ export default function ExperiencesIndex({
                                             >
                                                 <Link
                                                     href={`/admin/experiences/${exp.id}`}
+                                                    aria-label="Edit"
                                                     title="Edit"
                                                 >
                                                     <Eye className="size-4" />
@@ -276,6 +269,7 @@ export default function ExperiencesIndex({
                                                 onClick={() =>
                                                     setDeleteId(exp.id)
                                                 }
+                                                aria-label="Delete"
                                                 title="Delete"
                                             >
                                                 <Trash2 className="size-4 text-destructive" />

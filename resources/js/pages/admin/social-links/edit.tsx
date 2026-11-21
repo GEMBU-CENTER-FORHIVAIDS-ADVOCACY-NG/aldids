@@ -1,13 +1,15 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
-import { ArrowLeft, Eye, Link as LinkIcon, Share2 } from 'lucide-react';
-import Heading from '@/components/heading';
+import { Eye, Link as LinkIcon, Share2 } from 'lucide-react';
+import { AdminFormActions } from '@/components/admin/admin-form-actions';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
 
 interface SocialLinkEditProps {
     socialLink: {
@@ -38,25 +40,18 @@ export default function SocialLinksEdit({ socialLink }: SocialLinkEditProps) {
         <>
             <Head title={`Edit ${socialLink.platform}`} />
             <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href="/admin/social-links">
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </Button>
-                    <Heading
-                        title={`Edit ${socialLink.platform}`}
-                        description="Update social link"
-                    />
-                </div>
+                <AdminPageHeader
+                    eyebrow="Edit"
+                    title={`Edit ${socialLink.platform}`}
+                    description="Update social link"
+                    backHref="/admin/social-links"
+                />
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Link Details */}
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950">
-                                    <Share2 className="size-5 text-blue-600 dark:text-blue-400" />
-                                </div>
+                                <AdminIconTile icon={Share2} />
                                 <div>
                                     <CardTitle className="text-lg">
                                         Social Link Details
@@ -134,14 +129,11 @@ export default function SocialLinksEdit({ socialLink }: SocialLinkEditProps) {
                         </CardContent>
                     </Card>
 
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing ? 'Saving...' : 'Update'}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href="/admin/social-links">Cancel</Link>
-                        </Button>
-                    </div>
+                    <AdminFormActions
+                        processing={form.processing}
+                        submitLabel="Save changes"
+                        cancelHref="/admin/social-links"
+                    />
                 </form>
             </div>
         </>

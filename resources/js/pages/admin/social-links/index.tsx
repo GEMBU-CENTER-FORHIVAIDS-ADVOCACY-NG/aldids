@@ -1,17 +1,19 @@
 import { Head, router } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
 import { Link } from '@inertiajs/react';
-import { Eye, EyeOff, ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
-import Heading from '@/components/heading';
+import { Eye, ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { EmptyState } from '@/components/admin/empty-state';
-import { Badge } from '@/components/ui/badge';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useState } from 'react';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
+import { VisibilityBadge } from '@/components/admin/admin-badges';
 
 interface SocialLink {
     id: number;
@@ -59,19 +61,20 @@ export default function SocialLinksIndex({
         <>
             <Head title="Social Links" />
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <Heading
-                        title="Social Links"
-                        description="Manage your social media links"
-                    />
-                    <Button onClick={() => setShowForm(!showForm)}>
-                        <Plus className="mr-2 size-4" />
-                        {showForm ? 'Cancel' : 'Add Link'}
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    eyebrow="Content"
+                    title="Social Links"
+                    description="Manage your social media links"
+                    actions={
+                        <Button onClick={() => setShowForm(!showForm)}>
+                            <Plus className="size-4" />
+                            {showForm ? 'Cancel' : 'Add Link'}
+                        </Button>
+                    }
+                />
 
                 {showForm && (
-                    <Card className="border-primary/20">
+                    <Card className="admin-form-card">
                         <CardContent className="pt-6">
                             <form onSubmit={handleCreate} className="space-y-4">
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -158,17 +161,12 @@ export default function SocialLinksIndex({
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {socialLinks.map((link) => (
-                            <Card
-                                key={link.id}
-                                className="group transition-all hover:-translate-y-0.5 hover:shadow-md"
-                            >
+                            <Card key={link.id} className="admin-card">
                                 <CardContent className="p-5">
                                     <div className="space-y-3">
                                         <div className="flex items-start justify-between">
-                                            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950">
-                                                <Link2 className="size-5 text-purple-600 dark:text-purple-400" />
-                                            </div>
-                                            <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                                            <AdminIconTile icon={Link2} />
+                                            <div className="admin-inline-actions">
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
@@ -177,6 +175,7 @@ export default function SocialLinksIndex({
                                                 >
                                                     <Link
                                                         href={`/admin/social-links/${link.id}`}
+                                                        aria-label="Edit"
                                                         title="Edit"
                                                     >
                                                         <Eye className="size-3.5" />
@@ -189,6 +188,7 @@ export default function SocialLinksIndex({
                                                     onClick={() =>
                                                         setDeleteId(link.id)
                                                     }
+                                                    aria-label="Delete"
                                                     title="Delete"
                                                 >
                                                     <Trash2 className="size-3.5 text-destructive" />
@@ -210,23 +210,9 @@ export default function SocialLinksIndex({
                                             </a>
                                         </div>
                                         <div>
-                                            {link.is_visible ? (
-                                                <Badge
-                                                    variant="default"
-                                                    className="text-xs"
-                                                >
-                                                    <Eye className="mr-1 size-3" />
-                                                    Visible
-                                                </Badge>
-                                            ) : (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="text-xs"
-                                                >
-                                                    <EyeOff className="mr-1 size-3" />
-                                                    Hidden
-                                                </Badge>
-                                            )}
+                                            <VisibilityBadge
+                                                visible={link.is_visible}
+                                            />
                                         </div>
                                     </div>
                                 </CardContent>

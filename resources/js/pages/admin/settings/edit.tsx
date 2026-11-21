@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
 import { useState } from 'react';
 import {
@@ -12,7 +12,7 @@ import {
     User,
     Wrench,
 } from 'lucide-react';
-import Heading from '@/components/heading';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -77,7 +77,11 @@ const steps = [
     },
 ];
 
-const stepColors = ['blue', 'emerald', 'amber', 'purple', 'cyan'];
+const stepTone = {
+    completed: 'border-primary bg-primary text-primary-foreground',
+    current: 'border-primary bg-primary/10 text-primary',
+    idle: 'border-border bg-muted text-muted-foreground',
+};
 
 export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
     const [currentStep, setCurrentStep] = useState(0);
@@ -121,95 +125,26 @@ export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
 
     const currentStepConfig = steps[currentStep];
     const CurrentIcon = currentStepConfig.icon;
-    const currentColor = stepColors[currentStep];
-
-    const getIconBgClass = (color: string) => {
-        switch (color) {
-            case 'blue':
-                return 'bg-blue-50 dark:bg-blue-950';
-            case 'emerald':
-                return 'bg-emerald-50 dark:bg-emerald-950';
-            case 'amber':
-                return 'bg-amber-50 dark:bg-amber-950';
-            case 'purple':
-                return 'bg-purple-50 dark:bg-purple-950';
-            case 'cyan':
-                return 'bg-cyan-50 dark:bg-cyan-950';
-            default:
-                return 'bg-gray-50 dark:bg-gray-950';
-        }
-    };
-
-    const getIconTextClass = (color: string) => {
-        switch (color) {
-            case 'blue':
-                return 'text-blue-600 dark:text-blue-400';
-            case 'emerald':
-                return 'text-emerald-600 dark:text-emerald-400';
-            case 'amber':
-                return 'text-amber-600 dark:text-amber-400';
-            case 'purple':
-                return 'text-purple-600 dark:text-purple-400';
-            case 'cyan':
-                return 'text-cyan-600 dark:text-cyan-400';
-            default:
-                return 'text-gray-600 dark:text-gray-400';
-        }
-    };
-
-    const getCompletedStepClass = (color: string) => {
-        switch (color) {
-            case 'blue':
-                return 'border-blue-500 bg-blue-500 text-white';
-            case 'emerald':
-                return 'border-emerald-500 bg-emerald-500 text-white';
-            case 'amber':
-                return 'border-amber-500 bg-amber-500 text-white';
-            case 'purple':
-                return 'border-purple-500 bg-purple-500 text-white';
-            case 'cyan':
-                return 'border-cyan-500 bg-cyan-500 text-white';
-            default:
-                return 'border-gray-500 bg-gray-500 text-white';
-        }
-    };
-
-    const getCurrentStepClass = (color: string) => {
-        switch (color) {
-            case 'blue':
-                return 'border-blue-500 bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400';
-            case 'emerald':
-                return 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400';
-            case 'amber':
-                return 'border-amber-500 bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400';
-            case 'purple':
-                return 'border-purple-500 bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400';
-            case 'cyan':
-                return 'border-cyan-500 bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400';
-            default:
-                return 'border-gray-500 bg-gray-50 dark:bg-gray-950 text-gray-600 dark:text-gray-400';
-        }
-    };
 
     return (
         <>
             <Head title="Site Settings" />
 
             <div className="space-y-6">
-                <Heading
+                <AdminPageHeader
+                    eyebrow="Configuration"
                     title="Site Settings"
-                    description="Configure your portfolio's content and appearance"
+                    description="Configure your portfolio's content and appearance. Changes are saved together."
                 />
 
                 {/* Progress Bar */}
-                <Card>
+                <Card className="section-card">
                     <CardContent className="pt-6">
                         <div className="flex items-center justify-between">
                             {steps.map((step, index) => {
                                 const StepIcon = step.icon;
                                 const isCompleted = index < currentStep;
                                 const isCurrent = index === currentStep;
-                                const color = stepColors[index];
 
                                 return (
                                     <div
@@ -224,17 +159,17 @@ export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
                                                 }
                                             }}
                                             disabled={index > currentStep}
-                                            className={`flex h-12 w-12 items-center justify-center rounded-full border-2 transition-all ${
+                                            aria-current={
+                                                isCurrent ? 'step' : undefined
+                                            }
+                                            aria-label={step.label}
+                                            className={`flex size-12 items-center justify-center border-2 transition-all ${
                                                 isCompleted
-                                                    ? getCompletedStepClass(
-                                                          color,
-                                                      )
+                                                    ? stepTone.completed
                                                     : isCurrent
-                                                      ? getCurrentStepClass(
-                                                            color,
-                                                        )
-                                                      : 'border-border bg-muted text-muted-foreground'
-                                            } ${index <= currentStep ? 'cursor-pointer hover:shadow-md' : 'cursor-not-allowed opacity-50'}`}
+                                                      ? stepTone.current
+                                                      : stepTone.idle
+                                            } ${index <= currentStep ? 'cursor-pointer hover:border-primary' : 'cursor-not-allowed opacity-50'}`}
                                         >
                                             {isCompleted ? (
                                                 <Check className="size-5" />
@@ -244,7 +179,7 @@ export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
                                         </button>
                                         <div className="hidden text-center sm:block">
                                             <p
-                                                className={`text-xs font-medium ${isCurrent ? getIconTextClass(color) : 'text-muted-foreground'}`}
+                                                className={`text-xs font-medium tracking-wider uppercase ${isCurrent ? 'text-primary' : 'text-muted-foreground'}`}
                                             >
                                                 {step.label}
                                             </p>
@@ -268,15 +203,11 @@ export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
 
                 <form onSubmit={handleSubmit}>
                     {/* Step Content Card */}
-                    <Card>
+                    <Card className="section-card">
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div
-                                    className={`flex h-10 w-10 items-center justify-center rounded-lg ${getIconBgClass(currentColor)}`}
-                                >
-                                    <CurrentIcon
-                                        className={`size-5 ${getIconTextClass(currentColor)}`}
-                                    />
+                                <div className="flex size-10 items-center justify-center border border-primary/20 bg-primary/10">
+                                    <CurrentIcon className="size-5 text-primary" />
                                 </div>
                                 <div>
                                     <CardTitle className="text-lg">
@@ -619,7 +550,7 @@ export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
                         <div>
                             {currentStep === 0 ? (
                                 <Button type="button" variant="outline" asChild>
-                                    <a href="/admin">Cancel</a>
+                                    <Link href="/admin">Cancel</Link>
                                 </Button>
                             ) : (
                                 <Button
@@ -627,7 +558,7 @@ export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
                                     variant="outline"
                                     onClick={handlePrev}
                                 >
-                                    <ChevronLeft className="mr-2 size-4" />
+                                    <ChevronLeft className="size-4" />
                                     Previous
                                 </Button>
                             )}
@@ -636,14 +567,14 @@ export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
                             {currentStep < steps.length - 1 ? (
                                 <Button type="button" onClick={handleNext}>
                                     Next
-                                    <ChevronRight className="ml-2 size-4" />
+                                    <ChevronRight className="size-4" />
                                 </Button>
                             ) : (
                                 <Button
                                     type="submit"
                                     disabled={form.processing}
                                 >
-                                    <Save className="mr-2 size-4" />
+                                    <Save className="size-4" />
                                     {form.processing
                                         ? 'Saving...'
                                         : 'Save Settings'}

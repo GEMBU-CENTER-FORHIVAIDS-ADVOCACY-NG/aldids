@@ -1,11 +1,11 @@
 import { Head, router } from '@inertiajs/react';
 import { useForm } from '@/lib/legacy-form';
 import { Link } from '@inertiajs/react';
-import { Eye, EyeOff, Plus, Trash2, Wrench } from 'lucide-react';
-import Heading from '@/components/heading';
+import { Eye, Plus, Trash2, Wrench } from 'lucide-react';
+import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { EmptyState } from '@/components/admin/empty-state';
-import { Badge } from '@/components/ui/badge';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useState } from 'react';
+import { AdminIconTile } from '@/components/admin/admin-icon-tile';
+import { VisibilityBadge } from '@/components/admin/admin-badges';
 
 interface Service {
     id: number;
@@ -58,19 +60,20 @@ export default function ServicesIndex({ services }: ServicesIndexProps) {
         <>
             <Head title="Services" />
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <Heading
-                        title="Services"
-                        description="Manage your services"
-                    />
-                    <Button onClick={() => setShowForm(!showForm)}>
-                        <Plus className="mr-2 size-4" />
-                        {showForm ? 'Cancel' : 'Add Service'}
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    eyebrow="Content"
+                    title="Services"
+                    description="Manage your services"
+                    actions={
+                        <Button onClick={() => setShowForm(!showForm)}>
+                            <Plus className="size-4" />
+                            {showForm ? 'Cancel' : 'Add Service'}
+                        </Button>
+                    }
+                />
 
                 {showForm && (
-                    <Card className="border-primary/20">
+                    <Card className="admin-form-card">
                         <CardContent className="pt-6">
                             <form onSubmit={handleCreate} className="space-y-4">
                                 <div className="grid gap-2">
@@ -153,17 +156,12 @@ export default function ServicesIndex({ services }: ServicesIndexProps) {
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {services.map((service) => (
-                            <Card
-                                key={service.id}
-                                className="group transition-all hover:-translate-y-0.5 hover:shadow-md"
-                            >
+                            <Card key={service.id} className="admin-card">
                                 <CardContent className="p-5">
                                     <div className="space-y-3">
                                         <div className="flex items-start justify-between">
-                                            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950">
-                                                <Wrench className="size-5 text-emerald-600 dark:text-emerald-400" />
-                                            </div>
-                                            <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                                            <AdminIconTile icon={Wrench} />
+                                            <div className="admin-inline-actions">
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
@@ -172,6 +170,7 @@ export default function ServicesIndex({ services }: ServicesIndexProps) {
                                                 >
                                                     <Link
                                                         href={`/admin/services/${service.id}`}
+                                                        aria-label="Edit"
                                                         title="Edit"
                                                     >
                                                         <Eye className="size-3.5" />
@@ -184,6 +183,7 @@ export default function ServicesIndex({ services }: ServicesIndexProps) {
                                                     onClick={() =>
                                                         setDeleteId(service.id)
                                                     }
+                                                    aria-label="Delete"
                                                     title="Delete"
                                                 >
                                                     <Trash2 className="size-3.5 text-destructive" />
@@ -201,23 +201,9 @@ export default function ServicesIndex({ services }: ServicesIndexProps) {
                                             )}
                                         </div>
                                         <div>
-                                            {service.is_visible ? (
-                                                <Badge
-                                                    variant="default"
-                                                    className="text-xs"
-                                                >
-                                                    <Eye className="mr-1 size-3" />
-                                                    Visible
-                                                </Badge>
-                                            ) : (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="text-xs"
-                                                >
-                                                    <EyeOff className="mr-1 size-3" />
-                                                    Hidden
-                                                </Badge>
-                                            )}
+                                            <VisibilityBadge
+                                                visible={service.is_visible}
+                                            />
                                         </div>
                                     </div>
                                 </CardContent>

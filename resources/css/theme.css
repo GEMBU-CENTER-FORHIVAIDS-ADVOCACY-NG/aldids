@@ -986,6 +986,75 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
+/* Admin list + form surfaces                                          */
+/* ------------------------------------------------------------------ */
+
+.admin-card {
+    border: 1px solid var(--theme-border-mid);
+    background: var(--theme-surface-card);
+    transition:
+        border-color var(--theme-transition),
+        box-shadow var(--theme-transition);
+}
+
+.admin-card:hover {
+    border-color: var(--theme-brass);
+    box-shadow: var(--theme-shadow-md);
+}
+
+/* Inline quick-add form panel */
+.admin-form-card {
+    border: 1px solid var(--theme-border-mid);
+    border-left: 3px solid var(--theme-brass);
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow-soft);
+}
+
+/* A row in an admin list (experience, credentials, messages, …) */
+.admin-list-row {
+    border: 1px solid var(--theme-border-mid);
+    border-left: 2px solid var(--theme-border-mid);
+    background: var(--theme-surface-card);
+    transition:
+        border-color var(--theme-transition),
+        background-color var(--theme-transition);
+}
+
+.admin-list-row:hover {
+    border-left-color: var(--theme-brass);
+    background: var(--theme-surface);
+}
+
+.admin-list-row[data-unread='true'] {
+    border-left-color: var(--theme-brass);
+    background: var(--theme-brass-dim);
+}
+
+/* Row actions stay visible for keyboard and touch users */
+.admin-inline-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+@media (max-width: 639px) {
+    .admin-inline-actions {
+        margin-top: 0.5rem;
+        border-top: 1px solid var(--theme-border);
+        padding-top: 0.5rem;
+    }
+}
+
+/* Small uppercase group label (skill category, form section, …) */
+.admin-group-label {
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--theme-slate-muted);
+}
+
+/* ------------------------------------------------------------------ */
 /* Topbar / header bar                                                 */
 /* ------------------------------------------------------------------ */
 
