@@ -27,8 +27,7 @@ export default defineConfig({
         tailwindcss(),
         wayfinder({
             formVariants: true,
-            command:
-                'C:\\Users\\NCHANDOMALPHAELIAS\\.config\\herd\\bin\\php.bat artisan wayfinder:generate --with-form',
+            command: 'php artisan wayfinder:generate --with-form',
         }),
     ]),
     server: {
