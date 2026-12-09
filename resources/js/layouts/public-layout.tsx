@@ -337,13 +337,6 @@ export default function PublicLayout({
                             reserved.
                         </p>
                         <div className="flex items-center gap-4">
-                            <p className="font-mono text-[10px] tracking-[0.16em] text-pf-faint uppercase">
-                                Built with Laravel &amp; React
-                            </p>
-                            <span
-                                className="h-3 w-px bg-border"
-                                aria-hidden="true"
-                            />
                             <Link
                                 href={admin ? dashboard() : login()}
                                 title={
