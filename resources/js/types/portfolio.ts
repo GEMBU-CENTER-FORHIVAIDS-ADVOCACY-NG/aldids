@@ -5,6 +5,7 @@ export type Project = {
     summary: string | null;
     description: string | null;
     thumbnail: string | null;
+    thumbnail_url: string | null;
     live_url: string | null;
     repo_url: string | null;
     video_url: string | null;

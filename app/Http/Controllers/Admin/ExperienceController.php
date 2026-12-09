@@ -16,14 +16,20 @@ class ExperienceController extends Controller
 
     public function index(): Response
     {
-        return Inertia::render('admin/experiences/index', [
-            'experiences' => Experience::ordered()->get(),
-        ]);
+        return $this->indexResponse();
     }
 
     public function create(): Response
     {
-        return Inertia::render('admin/experiences/create');
+        return $this->indexResponse(showCreateForm: true);
+    }
+
+    private function indexResponse(bool $showCreateForm = false): Response
+    {
+        return Inertia::render('admin/experiences/index', [
+            'experiences' => Experience::ordered()->get(),
+            'showCreateForm' => $showCreateForm,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

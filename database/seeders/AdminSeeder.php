@@ -14,20 +14,20 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         $adminEmail = config('app.admin_email');
-        $adminPassword = config('app.admin_password');
+        $admin = User::firstOrNew(['email' => $adminEmail]);
 
-        $admin = User::firstOrCreate(
-            ['email' => $adminEmail],
-            [
-                'name' => config('app.admin_name'),
-                'password' => $adminPassword,
-                'is_admin' => true,
-                'email_verified_at' => now(),
-                'remember_token' => Str::random(10),
-            ]
-        );
+        if (! $admin->exists) {
+            $admin->name = config('app.admin_name');
+            $admin->password = config('app.admin_password_hash') ?: config('app.admin_password');
+            $admin->is_admin = true;
+            $admin->email_verified_at = now();
+            $admin->remember_token = Str::random(10);
+            $admin->save();
 
-        // Ensure the user is marked as admin even if it already exists
+            return;
+        }
+
+        // Ensure the user is marked as admin even if it already exists.
         if (! $admin->is_admin) {
             $admin->update(['is_admin' => true]);
         }

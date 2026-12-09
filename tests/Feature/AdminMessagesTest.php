@@ -1,7 +1,11 @@
 <?php
 
+use App\Mail\AdminMessageSent;
 use App\Models\Message;
+use App\Models\MessageReply;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('admin can view messages list', function () {
     $admin = User::factory()->admin()->create();
@@ -11,7 +15,12 @@ test('admin can view messages list', function () {
 
     $response = $this->get(route('admin.messages.index'));
 
-    $response->assertOk();
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('admin/messages/index')
+        ->has('messages.data', 5)
+        ->where('messages.last_page', 1)
+        ->has('sentMessages', 0)
+        ->missing('messages.meta'));
 });
 
 test('admin can search messages', function () {
@@ -187,4 +196,121 @@ test('bulk action validates action type', function () {
     ]);
 
     $response->assertSessionHasErrors(['action']);
+});
+
+test('admin can reply to a message from the inbox', function () {
+    Mail::fake();
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $message = Message::factory()->create([
+        'name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'subject' => 'Question',
+    ]);
+
+    $response = $this->post(route('admin.messages.reply', $message), [
+        'subject' => 'Re: Question',
+        'body' => 'Here is my answer.',
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $this->assertDatabaseHas('message_replies', [
+        'message_id' => $message->id,
+        'user_id' => $admin->id,
+        'recipient_name' => 'Jane Doe',
+        'recipient_email' => 'jane@example.com',
+        'subject' => 'Re: Question',
+        'body' => 'Here is my answer.',
+    ]);
+
+    Mail::assertSent(AdminMessageSent::class, function (AdminMessageSent $mail) {
+        return $mail->recipientEmail === 'jane@example.com'
+            && $mail->subjectLine === 'Re: Question'
+            && $mail->bodyText === 'Here is my answer.';
+    });
+});
+
+test('admin can compose a message to any email address', function () {
+    Mail::fake();
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $response = $this->post(route('admin.messages.compose'), [
+        'recipient_name' => 'John Smith',
+        'recipient_email' => 'john@example.com',
+        'subject' => 'Hello',
+        'body' => 'Thanks for following up.',
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $this->assertDatabaseHas('message_replies', [
+        'message_id' => null,
+        'user_id' => $admin->id,
+        'recipient_name' => 'John Smith',
+        'recipient_email' => 'john@example.com',
+        'subject' => 'Hello',
+        'body' => 'Thanks for following up.',
+    ]);
+
+    Mail::assertSent(AdminMessageSent::class, function (AdminMessageSent $mail) {
+        return $mail->recipientEmail === 'john@example.com'
+            && $mail->recipientName === 'John Smith'
+            && $mail->subjectLine === 'Hello';
+    });
+});
+
+test('compose validates recipient and message fields', function () {
+    Mail::fake();
+
+    $this->actingAs(User::factory()->admin()->create());
+
+    $response = $this->post(route('admin.messages.compose'), [
+        'recipient_email' => 'not-an-email',
+        'subject' => '',
+        'body' => '',
+    ]);
+
+    $response->assertSessionHasErrors(['recipient_email', 'subject', 'body']);
+
+    expect(MessageReply::count())->toBe(0);
+
+    Mail::assertNothingSent();
+});
+
+test('message detail includes saved replies', function () {
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $message = Message::factory()->create();
+    $reply = MessageReply::factory()->create([
+        'message_id' => $message->id,
+        'user_id' => $admin->id,
+        'subject' => 'Re: Saved reply',
+        'body' => 'This was sent from the admin panel.',
+    ]);
+
+    $this->get(route('admin.messages.show', $message))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/messages/show')
+            ->where('replies.0.id', $reply->id)
+            ->where('replies.0.subject', 'Re: Saved reply')
+            ->where('replies.0.body', 'This was sent from the admin panel.'));
+});
+
+test('non admin cannot compose messages', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('admin.messages.compose'), [
+        'recipient_email' => 'john@example.com',
+        'subject' => 'Hello',
+        'body' => 'Not allowed.',
+    ])->assertForbidden();
 });

@@ -26,13 +26,15 @@ interface SocialLink {
 
 interface SocialLinksIndexProps {
     socialLinks: SocialLink[];
+    showCreateForm?: boolean;
 }
 
 export default function SocialLinksIndex({
     socialLinks,
+    showCreateForm = false,
 }: SocialLinksIndexProps) {
     const [deleteId, setDeleteId] = useState<number | null>(null);
-    const [showForm, setShowForm] = useState(false);
+    const [showForm, setShowForm] = useState(showCreateForm);
 
     const form = useForm({
         platform: '',

@@ -6,6 +6,7 @@ import {
     Linkedin,
     Mail,
     MapPin,
+    MessageCircle,
     MessageSquare,
     Phone,
     Send,
@@ -51,6 +52,8 @@ function SocialIcon({
     if (platformLower === 'linkedin') return <Linkedin className="size-5" />;
     if (platformLower === 'twitter' || platformLower === 'x')
         return <Twitter className="size-5" />;
+    if (platformLower === 'whatsapp')
+        return <MessageCircle className="size-5" />;
     return <ExternalLink className="size-5" />;
 }
 

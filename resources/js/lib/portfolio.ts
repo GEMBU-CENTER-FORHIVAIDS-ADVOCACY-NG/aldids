@@ -10,6 +10,39 @@ export function formatMonthYear(value: string | null | undefined): string {
     return date.toLocaleDateString('en-US', {
         month: 'short',
         year: 'numeric',
+        timeZone: 'UTC',
+    });
+}
+
+/** Locale- and timezone-independent date for SSR/client consistency. */
+export function formatDate(value: string | null | undefined): string {
+    if (!value) return '—';
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+
+    return date.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        timeZone: 'UTC',
+    });
+}
+
+/** Locale- and timezone-independent date/time for SSR/client consistency. */
+export function formatDateTime(value: string | null | undefined): string {
+    if (!value) return '—';
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+
+    return date.toLocaleString('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC',
     });
 }
 
@@ -27,9 +60,19 @@ export function formatDateRange(
  * Falls back to a neutral label when the headline has no personal name.
  */
 export function deriveName(settings: SiteSetting): string {
-    const headline = settings.hero_headline ?? '';
-    const match = headline.match(/I['’]m\s+([A-Z][\p{L}'-]+)/u);
-    return match?.[1] ?? 'Developer';
+    const pattern =
+        /I(?:['’]|&rsquo;|&#39;|&#x27;)m\s+((?:[A-Z][\p{L}'-]+\s*){1,4})/u;
+
+    for (const source of [settings.about_body, settings.hero_headline]) {
+        const match = source?.match(pattern);
+        if (match?.[1]) {
+            return match[1].trim();
+        }
+    }
+
+    const brand = settings.site_title?.split(/[—|-]/)[0]?.trim();
+
+    return brand || 'Developer';
 }
 
 /** Number of whole years since the earliest experience started. */

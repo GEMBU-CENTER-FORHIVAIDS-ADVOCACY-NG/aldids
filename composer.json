@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "aldids/portfolio",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "The ALDIDS (Alpha Digital Developers) portfolio website.",
     "keywords": [
         "laravel",
         "framework"

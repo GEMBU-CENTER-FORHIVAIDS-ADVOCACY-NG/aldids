@@ -27,6 +27,7 @@ export default function AuthSplitLayout({
                     <Link
                         href={home()}
                         className="relative z-20 flex items-center justify-center lg:hidden"
+                        aria-label="ALDIDS home"
                     >
                         <AppLogoIcon className="h-10 fill-current text-black sm:h-12" />
                     </Link>

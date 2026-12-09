@@ -1,3 +1,4 @@
+import { Head } from '@inertiajs/react';
 import { GraduationCap } from 'lucide-react';
 import { CredentialManager } from '@/components/admin/credential-manager';
 import type { Education } from '@/types/portfolio';
@@ -8,13 +9,16 @@ interface EducationsIndexProps {
 
 export default function EducationsIndex({ educations }: EducationsIndexProps) {
     return (
-        <CredentialManager
-            resource="educations"
-            items={educations}
-            singular="Education"
-            plural="Education"
-            icon={GraduationCap}
-        />
+        <>
+            <Head title="Education" />
+            <CredentialManager
+                resource="educations"
+                items={educations}
+                singular="Education"
+                plural="Education"
+                icon={GraduationCap}
+            />
+        </>
     );
 }
 

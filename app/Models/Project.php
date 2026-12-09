@@ -72,6 +72,29 @@ class Project extends Model
         'completed_at',
     ];
 
+    /**
+     * @var list<string>
+     */
+    protected $appends = ['thumbnail_url'];
+
+    /**
+     * Resolve the thumbnail to a browser-ready URL. Imported projects keep
+     * an absolute URL (from the live site), while uploads store a path on
+     * the public disk.
+     */
+    public function getThumbnailUrlAttribute(): ?string
+    {
+        if (! $this->thumbnail) {
+            return null;
+        }
+
+        if (Str::startsWith($this->thumbnail, ['http://', 'https://'])) {
+            return $this->thumbnail;
+        }
+
+        return asset('storage/'.$this->thumbnail);
+    }
+
     protected function casts(): array
     {
         return [

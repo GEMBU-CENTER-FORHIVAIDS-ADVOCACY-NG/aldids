@@ -27,11 +27,15 @@ interface Service {
 
 interface ServicesIndexProps {
     services: Service[];
+    showCreateForm?: boolean;
 }
 
-export default function ServicesIndex({ services }: ServicesIndexProps) {
+export default function ServicesIndex({
+    services,
+    showCreateForm = false,
+}: ServicesIndexProps) {
     const [deleteId, setDeleteId] = useState<number | null>(null);
-    const [showForm, setShowForm] = useState(false);
+    const [showForm, setShowForm] = useState(showCreateForm);
 
     const form = useForm({
         title: '',

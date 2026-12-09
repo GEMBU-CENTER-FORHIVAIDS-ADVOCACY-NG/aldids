@@ -26,11 +26,15 @@ interface Skill {
 
 interface SkillsIndexProps {
     skills: Skill[];
+    showCreateForm?: boolean;
 }
 
-export default function SkillsIndex({ skills }: SkillsIndexProps) {
+export default function SkillsIndex({
+    skills,
+    showCreateForm = false,
+}: SkillsIndexProps) {
     const [deleteId, setDeleteId] = useState<number | null>(null);
-    const [showForm, setShowForm] = useState(false);
+    const [showForm, setShowForm] = useState(showCreateForm);
 
     const form = useForm({
         name: '',

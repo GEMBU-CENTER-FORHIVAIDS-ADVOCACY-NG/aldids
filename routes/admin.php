@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EducationController;
 use App\Http\Controllers\Admin\ExperienceController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\MessageReplyController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SiteSettingsController;
@@ -37,11 +38,13 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
 
     // Messages
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/export', [MessageController::class, 'export'])->name('messages.export');
+    Route::post('/messages/compose', [MessageReplyController::class, 'compose'])->name('messages.compose');
+    Route::post('/messages/bulk-action', [MessageController::class, 'bulkAction'])->name('messages.bulk-action');
     Route::get('/messages/{message}', [MessageController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{message}/reply', [MessageReplyController::class, 'reply'])->name('messages.reply');
     Route::put('/messages/{message}', [MessageController::class, 'update'])->name('messages.update');
     Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
-    Route::post('/messages/bulk-action', [MessageController::class, 'bulkAction'])->name('messages.bulk-action');
-    Route::get('/messages/export', [MessageController::class, 'export'])->name('messages.export');
 
     // Experiences
     Route::get('/experiences', [ExperienceController::class, 'index'])->name('experiences.index');

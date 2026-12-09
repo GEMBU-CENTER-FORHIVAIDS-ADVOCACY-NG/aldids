@@ -1,23 +1,27 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowUpRight,
-    Code2,
     ExternalLink,
     Github,
+    Globe,
+    LayoutDashboard,
     Linkedin,
+    Lock,
     Mail,
     Menu,
+    MessageCircle,
     Moon,
     Twitter,
     X,
     Sun,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 import { appContainerClass } from '@/lib/layout';
 import { cn } from '@/lib/utils';
-import { contact, home } from '@/routes';
+import { contact, dashboard, home, login } from '@/routes';
 import { index as projectsIndex } from '@/routes/projects';
 import type { SocialLink } from '@/types/portfolio';
 
@@ -39,6 +43,9 @@ function SocialIcon({
     if (p === 'github') return <Github className="size-4" />;
     if (p === 'linkedin') return <Linkedin className="size-4" />;
     if (p === 'twitter' || p === 'x') return <Twitter className="size-4" />;
+    if (p === 'whatsapp') return <MessageCircle className="size-4" />;
+    if (p === 'website' || p === 'portfolio')
+        return <Globe className="size-4" />;
     return <Mail className="size-4" />;
 }
 
@@ -47,15 +54,14 @@ function Wordmark({ compact = false }: { compact?: boolean }) {
         <Link
             href={home()}
             className="group flex items-center gap-2.5"
-            aria-label="devfolio. home"
+            aria-label="ALDIDS — Alpha Digital Developers home"
         >
             <span className="flex size-8 items-center justify-center border border-primary/50 bg-primary/5 text-pf-accent transition-colors group-hover:bg-primary/15">
-                <Code2 className="size-4" />
+                <AppLogoIcon className="size-4" />
             </span>
             {!compact && (
                 <span className="text-base font-bold tracking-tight">
-                    dev<span className="text-pf-accent">folio</span>
-                    <span className="text-pf-accent">.</span>
+                    ALDIDS<span className="text-pf-accent">.</span>
                 </span>
             )}
         </Link>
@@ -67,14 +73,14 @@ export default function PublicLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const { appearance, resolvedAppearance, updateAppearance } =
-        useAppearance();
+    const { appearance, updateAppearance } = useAppearance();
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
     const { url, props } = usePage();
 
     const socialLinks = (props.socialLinks as SocialLink[] | undefined) ?? [];
+    const admin = Boolean(props.auth?.user);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -165,11 +171,8 @@ export default function PublicLayout({
                                 className="hover:text-pf-accent"
                                 aria-label="Toggle theme"
                             >
-                                {resolvedAppearance === 'dark' ? (
-                                    <Sun className="size-4" />
-                                ) : (
-                                    <Moon className="size-4" />
-                                )}
+                                <Sun className="hidden size-4 dark:block" />
+                                <Moon className="size-4 dark:hidden" />
                             </Button>
 
                             <Button
@@ -268,7 +271,7 @@ export default function PublicLayout({
                         <div className="lg:col-span-2">
                             <Wordmark />
                             <p className="mt-5 max-w-sm text-sm leading-relaxed text-pf-muted">
-                                Independent developer building fast, thoughtful
+                                Alpha Digital Developers builds fast, thoughtful
                                 digital products with Laravel, React, and a
                                 healthy dose of curiosity.
                             </p>
@@ -330,12 +333,35 @@ export default function PublicLayout({
 
                     <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 sm:flex-row">
                         <p className="font-mono text-[10px] tracking-[0.16em] text-pf-faint uppercase">
-                            © {new Date().getFullYear()} Portfolio. All rights
+                            © {new Date().getFullYear()} ALDIDS. All rights
                             reserved.
                         </p>
-                        <p className="font-mono text-[10px] tracking-[0.16em] text-pf-faint uppercase">
-                            Built with Laravel &amp; React
-                        </p>
+                        <div className="flex items-center gap-4">
+                            <p className="font-mono text-[10px] tracking-[0.16em] text-pf-faint uppercase">
+                                Built with Laravel &amp; React
+                            </p>
+                            <span
+                                className="h-3 w-px bg-border"
+                                aria-hidden="true"
+                            />
+                            <Link
+                                href={admin ? dashboard() : login()}
+                                title={
+                                    admin ? 'Admin dashboard' : 'Admin login'
+                                }
+                                aria-label={
+                                    admin ? 'Admin dashboard' : 'Admin login'
+                                }
+                                className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-pf-faint uppercase transition-colors hover:text-pf-accent"
+                            >
+                                {admin ? (
+                                    <LayoutDashboard className="size-3" />
+                                ) : (
+                                    <Lock className="size-3" />
+                                )}
+                                {admin ? 'Dashboard' : 'Admin'}
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </footer>

@@ -16,6 +16,16 @@ class SkillController extends Controller
 
     public function index(): Response
     {
+        return $this->indexResponse();
+    }
+
+    public function create(): Response
+    {
+        return $this->indexResponse(showCreateForm: true);
+    }
+
+    private function indexResponse(bool $showCreateForm = false): Response
+    {
         return Inertia::render('admin/skills/index', [
             'skills' => Skill::ordered()
                 ->get()
@@ -28,12 +38,8 @@ class SkillController extends Controller
                     'is_visible' => $skill->is_visible,
                     'sort_order' => $skill->sort_order,
                 ]),
+            'showCreateForm' => $showCreateForm,
         ]);
-    }
-
-    public function create(): Response
-    {
-        return Inertia::render('admin/skills/create');
     }
 
     public function store(Request $request): RedirectResponse

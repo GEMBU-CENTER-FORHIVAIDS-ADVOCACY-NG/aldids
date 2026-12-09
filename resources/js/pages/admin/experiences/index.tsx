@@ -30,13 +30,15 @@ interface Experience {
 
 interface ExperiencesIndexProps {
     experiences: Experience[];
+    showCreateForm?: boolean;
 }
 
 export default function ExperiencesIndex({
     experiences,
+    showCreateForm = false,
 }: ExperiencesIndexProps) {
     const [deleteId, setDeleteId] = useState<number | null>(null);
-    const [showForm, setShowForm] = useState(false);
+    const [showForm, setShowForm] = useState(showCreateForm);
 
     const form = useForm({
         company: '',

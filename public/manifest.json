@@ -1,16 +1,32 @@
 {
-    "name": "Portfolio",
-    "short_name": "Portfolio",
-    "description": "Developer portfolio showcasing projects, skills, and experience.",
+    "name": "ALDIDS — Alpha Digital Developers",
+    "short_name": "ALDIDS",
+    "description": "ALDIDS (Alpha Digital Developers) builds fast, secure web applications with Laravel, Filament, and Tailwind CSS.",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#000000",
+    "background_color": "#0B0A09",
+    "theme_color": "#0B0A09",
     "icons": [
         {
             "src": "/favicon.svg",
             "type": "image/svg+xml",
             "sizes": "any"
+        },
+        {
+            "src": "/images/brand/icon-192.png",
+            "type": "image/png",
+            "sizes": "192x192"
+        },
+        {
+            "src": "/images/brand/icon-512.png",
+            "type": "image/png",
+            "sizes": "512x512"
+        },
+        {
+            "src": "/images/brand/icon-maskable-512.png",
+            "type": "image/png",
+            "sizes": "512x512",
+            "purpose": "maskable"
         },
         {
             "src": "/apple-touch-icon.png",

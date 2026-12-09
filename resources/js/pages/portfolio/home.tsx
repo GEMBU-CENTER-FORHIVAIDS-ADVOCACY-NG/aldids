@@ -12,6 +12,7 @@ import {
     Linkedin,
     Mail,
     MapPin,
+    MessageCircle,
     Phone,
     Send,
     Twitter,
@@ -71,6 +72,7 @@ function SocialIcon({
     if (p === 'github') return <Github className="size-4" />;
     if (p === 'linkedin') return <Linkedin className="size-4" />;
     if (p === 'twitter' || p === 'x') return <Twitter className="size-4" />;
+    if (p === 'whatsapp') return <MessageCircle className="size-4" />;
     return <ExternalLink className="size-4" />;
 }
 
@@ -131,9 +133,10 @@ export default function Home({
     const role = settings.hero_headline || 'Full Stack Developer';
     const allSkills = Object.values(skills).flat();
     const stack = allSkills.map((skill) => skill.name);
-    const experienceYears = yearsOfExperience(
-        experiences.map((exp) => exp.start_date),
-    );
+    const experienceYears = yearsOfExperience([
+        ...experiences.map((exp) => exp.start_date),
+        ...featuredProjects.map((project) => project.started_at),
+    ]);
 
     const intro = (
         settings.hero_subheadline ||
@@ -147,7 +150,7 @@ export default function Home({
         { value: allSkills.length, suffix: '', label: 'Technologies' },
         { value: experienceYears, suffix: '+', label: 'Years experience' },
         { value: services.length, suffix: '', label: 'Services offered' },
-    ];
+    ].filter((stat) => stat.value > 0);
 
     const jsonLd = {
         '@context': 'https://schema.org',

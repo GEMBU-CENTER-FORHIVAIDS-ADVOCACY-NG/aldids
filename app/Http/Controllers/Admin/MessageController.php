@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Message;
+use App\Models\MessageReply;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -47,6 +48,19 @@ class MessageController extends Controller
 
         return Inertia::render('admin/messages/index', [
             'messages' => $messages,
+            'sentMessages' => MessageReply::with('sender:id,name')
+                ->latest()
+                ->limit(10)
+                ->get()
+                ->map(fn (MessageReply $reply) => [
+                    'id' => $reply->id,
+                    'message_id' => $reply->message_id,
+                    'recipient_name' => $reply->recipient_name,
+                    'recipient_email' => $reply->recipient_email,
+                    'subject' => $reply->subject,
+                    'created_at' => $reply->created_at->toISOString(),
+                    'sender_name' => optional($reply->sender)->name ?? 'Admin',
+                ]),
             'filters' => [
                 'current' => $request->filter,
                 'search' => $request->search,
@@ -72,6 +86,18 @@ class MessageController extends Controller
                 'created_at' => $message->created_at->toISOString(),
                 'read_at' => $message->read_at?->toISOString(),
             ],
+            'replies' => $message->replies()
+                ->with('sender:id,name')
+                ->get()
+                ->map(fn (MessageReply $reply) => [
+                    'id' => $reply->id,
+                    'recipient_name' => $reply->recipient_name,
+                    'recipient_email' => $reply->recipient_email,
+                    'subject' => $reply->subject,
+                    'body' => $reply->body,
+                    'created_at' => $reply->created_at->toISOString(),
+                    'sender_name' => optional($reply->sender)->name ?? 'Admin',
+                ]),
         ]);
     }
 

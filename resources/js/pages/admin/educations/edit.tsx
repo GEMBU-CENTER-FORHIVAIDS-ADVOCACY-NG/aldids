@@ -1,3 +1,4 @@
+import { Head } from '@inertiajs/react';
 import { GraduationCap } from 'lucide-react';
 import { CredentialEditForm } from '@/components/admin/credential-manager';
 import type { Education } from '@/types/portfolio';
@@ -8,12 +9,15 @@ interface EducationEditProps {
 
 export default function EducationEdit({ education }: EducationEditProps) {
     return (
-        <CredentialEditForm
-            item={education}
-            resource="educations"
-            singular="Education"
-            icon={GraduationCap}
-        />
+        <>
+            <Head title={`Edit ${education.title}`} />
+            <CredentialEditForm
+                item={education}
+                resource="educations"
+                singular="Education"
+                icon={GraduationCap}
+            />
+        </>
     );
 }
 

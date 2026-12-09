@@ -1,3 +1,4 @@
+import { Head } from '@inertiajs/react';
 import { Award } from 'lucide-react';
 import { CredentialEditForm } from '@/components/admin/credential-manager';
 import type { Certification } from '@/types/portfolio';
@@ -10,12 +11,15 @@ export default function CertificationEdit({
     certification,
 }: CertificationEditProps) {
     return (
-        <CredentialEditForm
-            item={certification}
-            resource="certifications"
-            singular="Certification"
-            icon={Award}
-        />
+        <>
+            <Head title={`Edit ${certification.title}`} />
+            <CredentialEditForm
+                item={certification}
+                resource="certifications"
+                singular="Certification"
+                icon={Award}
+            />
+        </>
     );
 }
 

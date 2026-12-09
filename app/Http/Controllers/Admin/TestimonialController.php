@@ -16,14 +16,20 @@ class TestimonialController extends Controller
 
     public function index(): Response
     {
-        return Inertia::render('admin/testimonials/index', [
-            'testimonials' => Testimonial::ordered()->get(),
-        ]);
+        return $this->indexResponse();
     }
 
     public function create(): Response
     {
-        return Inertia::render('admin/testimonials/create');
+        return $this->indexResponse(showCreateForm: true);
+    }
+
+    private function indexResponse(bool $showCreateForm = false): Response
+    {
+        return Inertia::render('admin/testimonials/index', [
+            'testimonials' => Testimonial::ordered()->get(),
+            'showCreateForm' => $showCreateForm,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

@@ -28,13 +28,15 @@ interface Testimonial {
 
 interface TestimonialsIndexProps {
     testimonials: Testimonial[];
+    showCreateForm?: boolean;
 }
 
 export default function TestimonialsIndex({
     testimonials,
+    showCreateForm = false,
 }: TestimonialsIndexProps) {
     const [deleteId, setDeleteId] = useState<number | null>(null);
-    const [showForm, setShowForm] = useState(false);
+    const [showForm, setShowForm] = useState(showCreateForm);
 
     const form = useForm({
         author_name: '',

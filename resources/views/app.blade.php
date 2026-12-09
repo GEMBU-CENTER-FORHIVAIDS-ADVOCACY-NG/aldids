@@ -32,15 +32,19 @@
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" type="image/png" sizes="192x192" href="/images/brand/icon-192.png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="manifest" href="/manifest.json">
+        <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#0B0A09" media="(prefers-color-scheme: dark)">
+        <meta name="application-name" content="ALDIDS">
 
         @fonts
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ config('app.name', 'ALDIDS') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

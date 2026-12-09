@@ -43,3 +43,5 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+.env.lerd_override
+.env.before_lerd

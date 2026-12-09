@@ -6,6 +6,7 @@ use Database\Factories\MessageFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -89,5 +90,13 @@ class Message extends Model
     public function markAsRead(): void
     {
         $this->update(['read_at' => now()]);
+    }
+
+    /**
+     * @return HasMany<MessageReply, $this>
+     */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(MessageReply::class)->orderBy('created_at');
     }
 }

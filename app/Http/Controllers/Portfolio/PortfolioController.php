@@ -127,20 +127,22 @@ class PortfolioController extends Controller
             ->with(['images', 'skills'])
             ->firstOrFail();
 
+        $settings = SiteSetting::getInstance();
+
         // Get adjacent projects for navigation
         $allProjects = Project::published()->ordered()->pluck('slug')->toArray();
         $currentIndex = array_search($slug, $allProjects, true);
         $prevProject = is_int($currentIndex) ? ($allProjects[$currentIndex - 1] ?? null) : null;
         $nextProject = is_int($currentIndex) ? ($allProjects[$currentIndex + 1] ?? null) : null;
 
-        $ogImage = $project->thumbnail ? asset('storage/'.$project->thumbnail) : null;
+        $ogImage = $project->thumbnail_url;
 
         return Inertia::render('portfolio/projects/show', [
             'project' => $project,
             'prevProject' => $prevProject,
             'nextProject' => $nextProject,
             'seo' => [
-                'title' => $project->title.' - Portfolio',
+                'title' => $project->title.' - '.($settings->site_title ?? config('app.name')),
                 'description' => $project->summary ?? 'View details of this project.',
                 'ogImage' => $ogImage,
             ],

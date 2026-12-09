@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/admin/empty-state';
+import { formatDate } from '@/lib/portfolio';
 import { useState } from 'react';
 
 interface Project {
@@ -16,6 +17,7 @@ interface Project {
     status: string;
     is_featured: boolean;
     thumbnail: string | null;
+    thumbnail_url: string | null;
     created_at: string;
 }
 
@@ -67,9 +69,9 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                             >
                                 {/* Thumbnail */}
                                 <div className="relative aspect-video overflow-hidden bg-muted">
-                                    {project.thumbnail ? (
+                                    {project.thumbnail_url ? (
                                         <img
-                                            src={`/storage/${project.thumbnail}`}
+                                            src={project.thumbnail_url}
                                             alt={project.title}
                                             className="size-full object-cover"
                                         />
@@ -104,9 +106,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                         {/* Date */}
                                         <p className="text-xs text-muted-foreground">
                                             Added{' '}
-                                            {new Date(
-                                                project.created_at,
-                                            ).toLocaleDateString()}
+                                            {formatDate(project.created_at)}
                                         </p>
 
                                         {/* Actions */}

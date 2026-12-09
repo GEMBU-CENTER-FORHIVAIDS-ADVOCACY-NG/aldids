@@ -1,5 +1,12 @@
 import { Head, router } from '@inertiajs/react';
-import { ExternalLink, Mail, ShieldAlert, Star, Trash2 } from 'lucide-react';
+import {
+    ExternalLink,
+    Mail,
+    Reply,
+    ShieldAlert,
+    Star,
+    Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import {
     FeaturedBadge,
@@ -9,8 +16,20 @@ import {
 import { AdminIconTile } from '@/components/admin/admin-icon-tile';
 import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
+import { MessageComposer } from '@/components/admin/message-composer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatDateTime } from '@/lib/portfolio';
+
+interface SentReply {
+    id: number;
+    recipient_name: string | null;
+    recipient_email: string;
+    subject: string;
+    body: string;
+    created_at: string;
+    sender_name: string;
+}
 
 interface MessageShowProps {
     message: {
@@ -26,10 +45,12 @@ interface MessageShowProps {
         created_at: string;
         read_at: string | null;
     };
+    replies: SentReply[];
 }
 
-export default function MessageShow({ message }: MessageShowProps) {
+export default function MessageShow({ message, replies }: MessageShowProps) {
     const [showDelete, setShowDelete] = useState(false);
+    const [replyOpen, setReplyOpen] = useState(false);
 
     const toggleStar = () => {
         router.put(`/admin/messages/${message.id}`, {
@@ -49,6 +70,10 @@ export default function MessageShow({ message }: MessageShowProps) {
         });
     };
 
+    const replySubject = message.subject.toLowerCase().startsWith('re:')
+        ? message.subject
+        : `Re: ${message.subject}`;
+
     return (
         <>
             <Head title={message.subject} />
@@ -61,6 +86,10 @@ export default function MessageShow({ message }: MessageShowProps) {
                     backHref="/admin/messages"
                     actions={
                         <>
+                            <Button onClick={() => setReplyOpen(true)}>
+                                <Reply />
+                                Reply
+                            </Button>
                             <Button
                                 variant={
                                     message.is_starred ? 'default' : 'outline'
@@ -113,12 +142,18 @@ export default function MessageShow({ message }: MessageShowProps) {
                                     {message.message}
                                 </p>
                             </div>
-                            <Button variant="outline" asChild>
-                                <a href={`mailto:${message.email}`}>
-                                    <Mail />
-                                    Reply via email
-                                </a>
-                            </Button>
+                            <div className="flex flex-wrap gap-2">
+                                <Button onClick={() => setReplyOpen(true)}>
+                                    <Reply />
+                                    Reply to {message.name}
+                                </Button>
+                                <Button variant="outline" asChild>
+                                    <a href={`mailto:${message.email}`}>
+                                        <Mail />
+                                        Open in mail app
+                                    </a>
+                                </Button>
+                            </div>
                         </CardContent>
                     </Card>
 
@@ -151,9 +186,7 @@ export default function MessageShow({ message }: MessageShowProps) {
                                         Received
                                     </p>
                                     <p className="mt-1">
-                                        {new Date(
-                                            message.created_at,
-                                        ).toLocaleString()}
+                                        {formatDateTime(message.created_at)}
                                     </p>
                                 </div>
                             </CardContent>
@@ -194,6 +227,62 @@ export default function MessageShow({ message }: MessageShowProps) {
                         </Card>
                     </div>
                 </div>
+
+                <Card className="section-card">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-3">
+                            <AdminIconTile icon={Reply} size="sm" />
+                            Sent replies
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                        {replies.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">
+                                No replies sent yet. Use Reply to send one from
+                                the admin panel.
+                            </p>
+                        ) : (
+                            replies.map((reply) => (
+                                <div
+                                    key={reply.id}
+                                    className="border border-border bg-muted/40 p-4"
+                                >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <p className="font-medium">
+                                            {reply.subject}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {reply.sender_name} ·{' '}
+                                            {formatDateTime(reply.created_at)}
+                                        </p>
+                                    </div>
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        To {reply.recipient_name || 'Recipient'}{' '}
+                                        · {reply.recipient_email}
+                                    </p>
+                                    <p className="mt-3 text-sm leading-relaxed whitespace-pre-wrap">
+                                        {reply.body}
+                                    </p>
+                                </div>
+                            ))
+                        )}
+                    </CardContent>
+                </Card>
+
+                <MessageComposer
+                    open={replyOpen}
+                    onOpenChange={setReplyOpen}
+                    action={`/admin/messages/${message.id}/reply`}
+                    title={`Reply to ${message.name}`}
+                    description="Send a reply through the configured mailer. A copy is saved in this thread."
+                    submitLabel="Send reply"
+                    recipientEditable={false}
+                    defaults={{
+                        recipientName: message.name,
+                        recipientEmail: message.email,
+                        subject: replySubject,
+                    }}
+                />
 
                 <ConfirmDialog
                     open={showDelete}

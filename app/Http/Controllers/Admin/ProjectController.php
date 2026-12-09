@@ -31,6 +31,7 @@ class ProjectController extends Controller
                     'status' => $project->status,
                     'is_featured' => $project->is_featured,
                     'thumbnail' => $project->thumbnail,
+                    'thumbnail_url' => $project->thumbnail_url,
                     'created_at' => $project->created_at->toISOString(),
                 ]),
         ]);
@@ -90,6 +91,7 @@ class ProjectController extends Controller
                 'summary' => $project->summary,
                 'description' => $project->description,
                 'thumbnail' => $project->thumbnail,
+                'thumbnail_url' => $project->thumbnail_url,
                 'live_url' => $project->live_url,
                 'repo_url' => $project->repo_url,
                 'video_url' => $project->video_url,

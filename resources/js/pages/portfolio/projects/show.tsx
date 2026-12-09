@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Section } from '@/components/portfolio/section';
+import { formatDateRange } from '@/lib/portfolio';
 import type { Project, SeoData } from '@/types/portfolio';
 import { show as showProject } from '@/routes/projects';
 
@@ -120,9 +121,10 @@ export default function ProjectShow({
                             {project.started_at && (
                                 <span className="flex items-center gap-1.5">
                                     <Calendar className="size-4" />
-                                    {project.started_at}
-                                    {project.completed_at &&
-                                        ` — ${project.completed_at}`}
+                                    {formatDateRange(
+                                        project.started_at,
+                                        project.completed_at,
+                                    )}
                                 </span>
                             )}
                         </div>
@@ -157,10 +159,10 @@ export default function ProjectShow({
                     </div>
 
                     {/* Thumbnail */}
-                    {project.thumbnail && (
+                    {project.thumbnail_url && (
                         <div className="mb-10 overflow-hidden rounded-xl border bg-muted">
                             <img
-                                src={`/storage/${project.thumbnail}`}
+                                src={project.thumbnail_url}
                                 alt={project.title}
                                 className="w-full object-cover"
                             />

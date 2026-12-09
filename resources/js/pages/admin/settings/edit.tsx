@@ -492,7 +492,7 @@ export default function SiteSettingsEdit({ settings }: SiteSettingsEditProps) {
                                             value={form.site_title}
                                             onChange={form.handleChange}
                                             name="site_title"
-                                            placeholder="My Portfolio"
+                                            placeholder="ALDIDS — Alpha Digital Developers"
                                         />
                                         <InputError
                                             message={form.errors.site_title}

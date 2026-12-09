@@ -1,3 +1,4 @@
+import { Head } from '@inertiajs/react';
 import { Award } from 'lucide-react';
 import { CredentialManager } from '@/components/admin/credential-manager';
 import type { Certification } from '@/types/portfolio';
@@ -10,13 +11,16 @@ export default function CertificationsIndex({
     certifications,
 }: CertificationsIndexProps) {
     return (
-        <CredentialManager
-            resource="certifications"
-            items={certifications}
-            singular="Certification"
-            plural="Certifications"
-            icon={Award}
-        />
+        <>
+            <Head title="Certifications" />
+            <CredentialManager
+                resource="certifications"
+                items={certifications}
+                singular="Certification"
+                plural="Certifications"
+                icon={Award}
+            />
+        </>
     );
 }
 

@@ -1,14 +1,18 @@
+import { Head } from '@inertiajs/react';
 import { Award } from 'lucide-react';
 import { CredentialCreateForm } from '@/components/admin/credential-manager';
 
 export default function CertificationCreate() {
     return (
-        <CredentialCreateForm
-            resource="certifications"
-            singular="Certification"
-            plural="Certifications"
-            icon={Award}
-        />
+        <>
+            <Head title="Add Certification" />
+            <CredentialCreateForm
+                resource="certifications"
+                singular="Certification"
+                plural="Certifications"
+                icon={Award}
+            />
+        </>
     );
 }
 

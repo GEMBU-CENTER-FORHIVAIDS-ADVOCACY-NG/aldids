@@ -26,9 +26,9 @@ export function ProjectCard({
             <div
                 className={`relative overflow-hidden border-b border-border bg-muted ${featured ? 'aspect-[16/10]' : 'aspect-video'}`}
             >
-                {project.thumbnail ? (
+                {project.thumbnail_url ? (
                     <img
-                        src={`/storage/${project.thumbnail}`}
+                        src={project.thumbnail_url}
                         alt={project.title}
                         className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                         loading="lazy"

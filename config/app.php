@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'ALDIDS'),
 
     /*
     |--------------------------------------------------------------------------
@@ -136,6 +136,8 @@ return [
     'admin_email' => env('ADMIN_EMAIL', 'admin@example.com'),
 
     'admin_password' => env('ADMIN_PASSWORD', 'password'),
+
+    'admin_password_hash' => env('ADMIN_PASSWORD_HASH'),
 
     'admin_name' => env('ADMIN_NAME', 'Admin'),
 
