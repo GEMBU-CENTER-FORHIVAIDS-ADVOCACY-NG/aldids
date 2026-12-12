@@ -480,13 +480,15 @@ export default function Home({
                                     ) : (
                                         <div className="relative flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden bg-[linear-gradient(145deg,rgba(168,135,42,0.10),transparent_55%)]">
                                             <span className="absolute top-5 left-5 font-mono text-[10px] tracking-[0.2em] text-pf-accent uppercase">
-                                                profile.jpg
+                                                ALDIDS
                                             </span>
-                                            <span className="text-[clamp(5rem,14vw,9rem)] leading-none font-bold tracking-tighter text-pf-faint select-none">
-                                                {name.slice(0, 2).toUpperCase()}
-                                            </span>
-                                            <span className="mt-2 font-mono text-[10px] tracking-[0.2em] text-pf-faint uppercase">
-                                                portrait loading...
+                                            <img
+                                                src="/images/brand/aldids-logo.svg"
+                                                alt="ALDIDS logo"
+                                                className="w-[46%] max-w-[220px] drop-shadow-[0_24px_24px_rgba(0,0,0,0.35)]"
+                                            />
+                                            <span className="mt-6 font-mono text-[10px] tracking-[0.2em] text-pf-faint uppercase">
+                                                {name}
                                             </span>
                                         </div>
                                     )}
