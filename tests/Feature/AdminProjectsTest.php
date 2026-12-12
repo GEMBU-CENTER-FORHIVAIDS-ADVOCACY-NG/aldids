@@ -133,7 +133,47 @@ test('admin can upload project image', function () {
     $response->assertRedirect();
     $response->assertSessionHas('success');
 
-    Storage::disk('public')->assertExists('projects/'.$file->hashName());
+    $image = $project->images()->latest('id')->first();
+    expect($image->path)->toEndWith('.webp');
+    Storage::disk('public')->assertExists($image->path);
+});
+
+test('uploaded images are resized and converted to webp', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $project = Project::factory()->create();
+
+    // Larger than the 1600px standard display width: must be downscaled.
+    $large = UploadedFile::fake()->image('large.jpg', 2400, 1800);
+
+    $this->post(route('admin.projects.thumbnail.store', $project), [
+        'thumbnail' => $large,
+    ])->assertRedirect()->assertSessionHas('success');
+
+    $project->refresh();
+    expect($project->thumbnail)->toEndWith('.webp');
+    Storage::disk('public')->assertExists($project->thumbnail);
+
+    $info = getimagesizefromstring(Storage::disk('public')->get($project->thumbnail));
+    expect($info['mime'])->toBe('image/webp')
+        ->and($info[0])->toBe(1600)
+        ->and($info[1])->toBe(1200);
+
+    // Smaller than the standard width: converted, but never upscaled.
+    $small = UploadedFile::fake()->image('small.jpg', 400, 300);
+
+    $this->post(route('admin.projects.thumbnail.store', $project), [
+        'thumbnail' => $small,
+    ])->assertRedirect()->assertSessionHas('success');
+
+    $project->refresh();
+    $info = getimagesizefromstring(Storage::disk('public')->get($project->thumbnail));
+    expect($info['mime'])->toBe('image/webp')
+        ->and($info[0])->toBe(400)
+        ->and($info[1])->toBe(300);
 });
 
 test('admin cannot upload invalid image file', function () {

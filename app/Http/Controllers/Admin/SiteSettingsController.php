@@ -53,7 +53,7 @@ class SiteSettingsController extends Controller
             if ($settings->profile_photo && Storage::disk('public')->exists($settings->profile_photo)) {
                 Storage::disk('public')->delete($settings->profile_photo);
             }
-            $validated['profile_photo'] = $this->storeOptimizedImage($request->file('profile_photo'), 'settings');
+            $validated['profile_photo'] = $this->storeOptimizedImage($request->file('profile_photo'), 'settings', 'public', 800);
         }
 
         // Handle resume upload
@@ -69,7 +69,7 @@ class SiteSettingsController extends Controller
             if ($settings->og_image && Storage::disk('public')->exists($settings->og_image)) {
                 Storage::disk('public')->delete($settings->og_image);
             }
-            $validated['og_image'] = $this->storeOptimizedImage($request->file('og_image'), 'settings');
+            $validated['og_image'] = $this->storeOptimizedImage($request->file('og_image'), 'settings', 'public', 1200);
         }
 
         $validated['available_for_hire'] = $request->boolean('available_for_hire');
