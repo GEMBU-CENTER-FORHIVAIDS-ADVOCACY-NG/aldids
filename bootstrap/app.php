@@ -44,6 +44,13 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (Throwable $e, Request $request) {
+            // In debug mode, let Laravel show the real exception instead
+            // of the generic error page — essential when diagnosing
+            // failures on a server you can only reach through the UI.
+            if (config('app.debug')) {
+                return null;
+            }
+
             if ($request->wantsJson() || $request->header('X-Inertia')) {
                 return Inertia::render('errors/error', [])
                     ->toResponse($request)

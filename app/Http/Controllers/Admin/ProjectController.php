@@ -10,8 +10,11 @@ use App\Traits\ClearsPortfolioCache;
 use App\Traits\OptimizesImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -50,36 +53,54 @@ class ProjectController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'summary' => 'nullable|string|max:500',
-            'description' => 'nullable|string',
-            'thumbnail' => 'nullable|image|max:2048',
-            'live_url' => 'nullable|url',
-            'repo_url' => 'nullable|url',
-            'video_url' => 'nullable|url',
-            'role' => 'nullable|string|max:255',
-            'status' => 'required|in:draft,published',
-            'is_featured' => 'boolean',
-            'started_at' => 'nullable|date',
-            'completed_at' => 'nullable|date|after_or_equal:started_at',
-            'skill_ids' => 'nullable|array',
-            'skill_ids.*' => 'exists:skills,id',
-        ]);
+        try {
+            $validated = $request->validate([
+                'title' => 'required|string|max:255',
+                'summary' => 'nullable|string|max:500',
+                'description' => 'nullable|string',
+                'thumbnail' => 'nullable|image|max:2048',
+                'live_url' => 'nullable|url',
+                'repo_url' => 'nullable|url',
+                'video_url' => 'nullable|url',
+                'role' => 'nullable|string|max:255',
+                'status' => 'required|in:draft,published',
+                'is_featured' => 'boolean',
+                'started_at' => 'nullable|date',
+                'completed_at' => 'nullable|date|after_or_equal:started_at',
+                'skill_ids' => 'nullable|array',
+                'skill_ids.*' => 'exists:skills,id',
+            ]);
 
-        $validated['slug'] = Str::slug($validated['title']);
-        $validated['is_featured'] = $request->boolean('is_featured');
+            $validated['slug'] = Str::slug($validated['title']);
+            $validated['is_featured'] = $request->boolean('is_featured');
 
-        if ($request->hasFile('thumbnail')) {
-            $validated['thumbnail'] = $this->storeOptimizedImage($request->file('thumbnail'), 'projects');
-        } else {
-            unset($validated['thumbnail']);
-        }
+            if ($request->hasFile('thumbnail')) {
+                $thumbnailPath = $this->storeProjectImage($request->file('thumbnail'));
 
-        $project = Project::create($validated);
+                if ($thumbnailPath === null) {
+                    return back()->withInput()
+                        ->with('error', 'The main image could not be saved. Please check the server storage permissions and try again.');
+                }
 
-        if ($request->has('skill_ids')) {
-            $project->skills()->attach($request->skill_ids);
+                $validated['thumbnail'] = $thumbnailPath;
+            } else {
+                unset($validated['thumbnail']);
+            }
+
+            DB::transaction(function () use ($validated, $request): void {
+                $project = Project::create($validated);
+
+                if ($request->has('skill_ids')) {
+                    $project->skills()->attach($request->skill_ids);
+                }
+            });
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withInput()
+                ->with('error', 'The project could not be created. Please try again — if it keeps failing, check storage/logs/laravel.log on the server.');
         }
 
         $this->clearPortfolioCache();
@@ -128,39 +149,66 @@ class ProjectController extends Controller
 
     public function update(Request $request, Project $project): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'summary' => 'nullable|string|max:500',
-            'description' => 'nullable|string',
-            'thumbnail' => 'nullable|image|max:2048',
-            'live_url' => 'nullable|url',
-            'repo_url' => 'nullable|url',
-            'video_url' => 'nullable|url',
-            'role' => 'nullable|string|max:255',
-            'status' => 'required|in:draft,published',
-            'is_featured' => 'boolean',
-            'started_at' => 'nullable|date',
-            'completed_at' => 'nullable|date|after_or_equal:started_at',
-            'skill_ids' => 'nullable|array',
-            'skill_ids.*' => 'exists:skills,id',
-        ]);
+        try {
+            $validated = $request->validate([
+                'title' => 'required|string|max:255',
+                'summary' => 'nullable|string|max:500',
+                'description' => 'nullable|string',
+                'thumbnail' => 'nullable|image|max:2048',
+                'live_url' => 'nullable|url',
+                'repo_url' => 'nullable|url',
+                'video_url' => 'nullable|url',
+                'role' => 'nullable|string|max:255',
+                'status' => 'required|in:draft,published',
+                'is_featured' => 'boolean',
+                'started_at' => 'nullable|date',
+                'completed_at' => 'nullable|date|after_or_equal:started_at',
+                'skill_ids' => 'nullable|array',
+                'skill_ids.*' => 'exists:skills,id',
+            ]);
 
-        if ($request->hasFile('thumbnail')) {
-            $this->deleteThumbnailFile($project);
-            $validated['thumbnail'] = $this->storeOptimizedImage($request->file('thumbnail'), 'projects');
-        } else {
-            unset($validated['thumbnail']);
-        }
+            $oldThumbnail = $project->thumbnail;
+            $newThumbnailPath = null;
+            if ($request->hasFile('thumbnail')) {
+                // Store the replacement before touching the current one,
+                // so a storage failure leaves the project unchanged.
+                $newThumbnailPath = $this->storeProjectImage($request->file('thumbnail'));
 
-        $newSlug = Str::slug($validated['title']);
-        if ($newSlug !== $project->slug) {
-            $validated['slug'] = $newSlug;
-        }
-        $validated['is_featured'] = $request->boolean('is_featured');
-        $project->update($validated);
+                if ($newThumbnailPath === null) {
+                    return back()->withInput()
+                        ->with('error', 'The main image could not be saved. Please check the server storage permissions and try again.');
+                }
 
-        if ($request->has('skill_ids')) {
-            $project->skills()->sync($request->skill_ids);
+                $validated['thumbnail'] = $newThumbnailPath;
+            } else {
+                unset($validated['thumbnail']);
+            }
+
+            $newSlug = Str::slug($validated['title']);
+            if ($newSlug !== $project->slug) {
+                $validated['slug'] = $newSlug;
+            }
+            $validated['is_featured'] = $request->boolean('is_featured');
+
+            DB::transaction(function () use ($validated, $request, $project): void {
+                $project->update($validated);
+
+                if ($request->has('skill_ids')) {
+                    $project->skills()->sync($request->skill_ids);
+                }
+            });
+
+            if ($newThumbnailPath !== null && $oldThumbnail !== null && $oldThumbnail !== $newThumbnailPath) {
+                // The old thumbnail path is no longer referenced.
+                $this->deleteThumbnailPath($oldThumbnail, $project);
+            }
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withInput()
+                ->with('error', 'The project could not be updated. Please try again — if it keeps failing, check storage/logs/laravel.log on the server.');
         }
 
         $this->clearPortfolioCache();
@@ -203,11 +251,21 @@ class ProjectController extends Controller
         ]);
 
         if ($request->hasFile('thumbnail')) {
-            $this->deleteThumbnailFile($project);
+            $oldThumbnail = $project->thumbnail;
 
-            $project->update([
-                'thumbnail' => $this->storeOptimizedImage($request->file('thumbnail'), 'projects'),
-            ]);
+            // Store the replacement first so a storage failure keeps
+            // the current main image intact.
+            $newThumbnailPath = $this->storeProjectImage($request->file('thumbnail'));
+
+            if ($newThumbnailPath === null) {
+                return back()->with('error', 'The main image could not be saved. Please check the server storage permissions and try again.');
+            }
+
+            $project->update(['thumbnail' => $newThumbnailPath]);
+
+            if ($oldThumbnail !== null && $oldThumbnail !== $newThumbnailPath) {
+                $this->deleteThumbnailPath($oldThumbnail, $project);
+            }
         } else {
             $image = $project->images()->whereKey($validated['image_id'] ?? null)->first();
 
@@ -236,22 +294,49 @@ class ProjectController extends Controller
     }
 
     /**
-     * Delete a project's thumbnail file from the public disk. Skipped for
-     * imported absolute URLs, and for gallery images promoted to main
-     * image, whose file is still used by the gallery.
+     * Store an uploaded thumbnail, ensuring the target directory exists
+     * first (a missing/unwritable storage directory on the server must
+     * not bubble up as a 500). Returns null when storage fails; the
+     * exception is reported so it lands in storage/logs/laravel.log.
+     */
+    private function storeProjectImage(UploadedFile $file): ?string
+    {
+        try {
+            Storage::disk('public')->makeDirectory('projects');
+
+            return $this->storeOptimizedImage($file, 'projects');
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+    }
+
+    /**
+     * Delete a project's current thumbnail file from the public disk.
      */
     private function deleteThumbnailFile(Project $project): void
     {
-        if (! $project->thumbnail || Str::startsWith($project->thumbnail, ['http://', 'https://'])) {
+        $this->deleteThumbnailPath($project->thumbnail, $project);
+    }
+
+    /**
+     * Delete a thumbnail file by path. Skipped for imported absolute
+     * URLs, and for gallery images promoted to main image, whose file
+     * is still used by the gallery.
+     */
+    private function deleteThumbnailPath(?string $path, Project $project): void
+    {
+        if (! $path || Str::startsWith($path, ['http://', 'https://'])) {
             return;
         }
 
-        if ($project->images()->where('path', $project->thumbnail)->exists()) {
+        if ($project->images()->where('path', $path)->exists()) {
             return;
         }
 
-        if (Storage::disk('public')->exists($project->thumbnail)) {
-            Storage::disk('public')->delete($project->thumbnail);
+        if (Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
         }
     }
 
@@ -262,7 +347,11 @@ class ProjectController extends Controller
             'caption' => 'nullable|string|max:255',
         ]);
 
-        $path = $this->storeOptimizedImage($request->file('image'), 'projects');
+        $path = $this->storeProjectImage($request->file('image'));
+
+        if ($path === null) {
+            return back()->with('error', 'The image could not be saved. Please check the server storage permissions and try again.');
+        }
 
         $maxOrder = ProjectImage::where('project_id', $project->id)->max('sort_order') ?? 0;
 

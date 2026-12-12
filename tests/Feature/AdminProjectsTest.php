@@ -357,6 +357,28 @@ test('thumbnail upload validates image files', function () {
     $response->assertSessionHasErrors(['thumbnail']);
 });
 
+test('creating a project with an unsaveable thumbnail fails gracefully instead of 500', function () {
+    Storage::fake('public');
+
+    // Block the target directory with a regular file so storing the
+    // uploaded thumbnail fails (simulates broken storage permissions
+    // on the server).
+    Storage::disk('public')->put('projects', 'blocking file');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $response = $this->post(route('admin.projects.store'), [
+        'title' => 'Unsaveable Cover',
+        'status' => 'published',
+        'thumbnail' => UploadedFile::fake()->image('cover.jpg', 1200, 800),
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('error');
+    $this->assertDatabaseMissing('projects', ['title' => 'Unsaveable Cover']);
+});
+
 test('slug is auto-generated from title', function () {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin);
