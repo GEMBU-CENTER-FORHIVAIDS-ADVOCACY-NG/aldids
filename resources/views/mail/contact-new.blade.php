@@ -1,45 +1,45 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; }
-        .header { background: #1e293b; color: white; padding: 20px; text-align: center; }
-        .content { padding: 30px 20px; }
-        .field { margin-bottom: 15px; }
-        .label { font-weight: bold; color: #1e293b; }
-        .message-body { background: #f8fafc; padding: 15px; border-left: 4px solid #3b82f6; margin: 15px 0; white-space: pre-wrap; }
-        .footer { background: #f1f5f9; padding: 15px; text-align: center; font-size: 12px; color: #64748b; }
-        .btn { display: inline-block; padding: 10px 20px; background: #3b82f6; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>New Contact Message</h1>
-    </div>
-    <div class="content">
-        <p>You have received a new message from your portfolio's contact form.</p>
-        
-        <div class="field">
-            <span class="label">From:</span> {{ $message->name }}
-        </div>
-        <div class="field">
-            <span class="label">Email:</span> {{ $message->email }}
-        </div>
-        <div class="field">
-            <span class="label">Subject:</span> {{ $message->subject }}
-        </div>
-        <div class="field">
-            <span class="label">Message:</span>
-            <div class="message-body">{{ $message->message }}</div>
-        </div>
-        
-        <p style="text-align: center;">
-            <a href="{{ route('admin.messages.show', $message->id) }}" class="btn">View in Admin Panel</a>
-        </p>
-    </div>
-    <div class="footer">
-        <p>This is an automated notification from your portfolio website.</p>
-    </div>
-</body>
-</html>
+@extends('mail.layout')
+
+@section('title', $contactMessage->subject)
+@section('eyebrow', 'New contact message')
+@section('preheader', "New message from {$contactMessage->name} via the portfolio contact form.")
+
+@section('content')
+    <p style="margin:0 0 20px 0;">
+        You have received a new message from your portfolio's contact form.
+        Reply directly to this email to answer {{ $contactMessage->name }}.
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+            <td style="padding:10px 16px 10px 0;vertical-align:top;border-bottom:1px solid #ece7d9;width:110px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#635d52;">From</td>
+            <td style="padding:10px 0;vertical-align:top;border-bottom:1px solid #ece7d9;font-size:15px;color:#3a362e;">{{ $contactMessage->name }}</td>
+        </tr>
+        <tr>
+            <td style="padding:10px 16px 10px 0;vertical-align:top;border-bottom:1px solid #ece7d9;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#635d52;">Email</td>
+            <td style="padding:10px 0;vertical-align:top;border-bottom:1px solid #ece7d9;font-size:15px;">
+                <a href="mailto:{{ $contactMessage->email }}" style="color:#7d6010;text-decoration:underline;text-underline-offset:3px;">{{ $contactMessage->email }}</a>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:10px 16px 10px 0;vertical-align:top;border-bottom:1px solid #ece7d9;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#635d52;">Subject</td>
+            <td style="padding:10px 0;vertical-align:top;border-bottom:1px solid #ece7d9;font-size:15px;color:#3a362e;">{{ $contactMessage->subject }}</td>
+        </tr>
+        @if ($contactMessage->created_at)
+            <tr>
+                <td style="padding:10px 16px 10px 0;vertical-align:top;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#635d52;">Received</td>
+                <td style="padding:10px 0;vertical-align:top;font-size:15px;color:#3a362e;">{{ $contactMessage->created_at->format('M j, Y · g:i A') }}</td>
+            </tr>
+        @endif
+    </table>
+
+    <div style="margin:24px 0 8px 0;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#635d52;">Message</div>
+    <div style="background-color:#faf9f6;border:1px solid #e3ded0;border-left:3px solid #a8872a;border-radius:3px;padding:18px 20px;font-size:15px;line-height:1.65;color:#4c473c;white-space:pre-wrap;word-break:break-word;">{{ $contactMessage->message }}</div>
+
+    @include('mail.partials.button', [
+        'url' => route('admin.messages.show', $contactMessage->id),
+        'label' => 'View in Admin Panel',
+    ])
+@endsection
+
+@section('footer-note', 'Automated notification from your portfolio website.')

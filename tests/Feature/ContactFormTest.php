@@ -149,6 +149,24 @@ test('contact form sends an auto reply to the sender', function () {
     Mail::assertSent(ContactAutoReply::class, fn ($mail) => $mail->hasTo('jane@example.com'));
 });
 
+test('new contact message email renders with visitor details', function () {
+    // Regression: the mailable property must not be named $message,
+    // which Laravel reserves in mail views — rendering would throw.
+    $message = Message::factory()->create([
+        'name' => 'Jane Visitor',
+        'email' => 'jane@example.com',
+        'subject' => 'Let us build something',
+        'message' => 'I would like to discuss a project.',
+    ]);
+
+    $html = (new NewContactMessage($message))->render();
+
+    expect($html)->toContain('Jane Visitor')
+        ->and($html)->toContain('jane@example.com')
+        ->and($html)->toContain('Let us build something')
+        ->and($html)->toContain('I would like to discuss a project.');
+});
+
 test('contact form validates message max length', function () {
     $response = $this->post(route('contact.store'), [
         'name' => 'John Doe',

@@ -1,28 +1,20 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; }
-        .header { background: #1e293b; color: white; padding: 20px; text-align: center; }
-        .content { padding: 30px 20px; }
-        .message-body { background: #f8fafc; padding: 15px; border-left: 4px solid #3b82f6; margin: 15px 0; white-space: pre-wrap; }
-        .footer { background: #f1f5f9; padding: 15px; text-align: center; font-size: 12px; color: #64748b; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>{{ $subjectLine }}</h1>
-    </div>
-    <div class="content">
-        <p>Hi {{ $recipientName ?: 'there' }},</p>
+@extends('mail.layout')
 
-        <div class="message-body">{{ $bodyText }}</div>
+@section('title', $subjectLine)
+@section('eyebrow', 'A message from '.config('app.name'))
+@section('preheader', $subjectLine)
 
-        <p>Best regards,<br>{{ config('app.name') }}</p>
-    </div>
-    <div class="footer">
-        <p>Sent from {{ config('app.name') }}.</p>
-    </div>
-</body>
-</html>
+@section('content')
+    <p style="margin:0 0 16px 0;">Hi {{ $recipientName ?: 'there' }},</p>
+
+    <div style="background-color:#faf9f6;border:1px solid #e3ded0;border-left:3px solid #a8872a;border-radius:3px;padding:18px 20px;font-size:15px;line-height:1.65;color:#4c473c;white-space:pre-wrap;word-break:break-word;">{{ $bodyText }}</div>
+
+    <p style="margin:18px 0 0 0;">Best regards,<br><span style="font-weight:700;color:#3a362e;">{{ config('app.name') }}</span></p>
+
+    @include('mail.partials.button', [
+        'url' => url('/contact'),
+        'label' => 'Visit the Portfolio',
+    ])
+@endsection
+
+@section('footer-note', 'Sent from '.config('app.name').'.')
