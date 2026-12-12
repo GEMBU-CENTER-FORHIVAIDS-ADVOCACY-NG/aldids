@@ -1,6 +1,11 @@
 <?php
 
+use App\Mail\ContactAutoReply;
+use App\Mail\NewContactMessage;
 use App\Models\Message;
+use App\Models\SiteSetting;
+use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 
 test('contact form validates required fields', function () {
@@ -88,6 +93,60 @@ test('contact form rate limiting prevents too many submissions', function () {
     $response = $this->post(route('contact.store'), $data);
 
     $response->assertSessionHasErrors();
+});
+
+test('contact form emails the site settings email address', function () {
+    Mail::fake();
+
+    SiteSetting::getInstance()->update(['public_email' => 'owner@settings.test']);
+    User::factory()->admin()->create(['email' => 'admin@example.com']);
+
+    $response = $this->post(route('contact.store'), [
+        'name' => 'Jane Visitor',
+        'email' => 'jane@example.com',
+        'subject' => 'Hello',
+        'message' => 'Please deliver to my inbox.',
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    Mail::assertSent(NewContactMessage::class, function ($mail) {
+        return $mail->hasTo('owner@settings.test')
+            && ! $mail->hasTo('admin@example.com')
+            && $mail->hasReplyTo('jane@example.com');
+    });
+});
+
+test('contact form falls back to admin emails when no settings email is set', function () {
+    Mail::fake();
+
+    SiteSetting::getInstance()->update(['public_email' => null]);
+    User::factory()->admin()->create(['email' => 'admin@example.com']);
+
+    $this->post(route('contact.store'), [
+        'name' => 'Jane Visitor',
+        'email' => 'jane@example.com',
+        'subject' => 'Hello',
+        'message' => 'Fallback delivery please.',
+    ]);
+
+    Mail::assertSent(NewContactMessage::class, fn ($mail) => $mail->hasTo('admin@example.com'));
+});
+
+test('contact form sends an auto reply to the sender', function () {
+    Mail::fake();
+
+    SiteSetting::getInstance()->update(['public_email' => 'owner@settings.test']);
+
+    $this->post(route('contact.store'), [
+        'name' => 'Jane Visitor',
+        'email' => 'jane@example.com',
+        'subject' => 'Hello',
+        'message' => 'Auto reply please.',
+    ]);
+
+    Mail::assertSent(ContactAutoReply::class, fn ($mail) => $mail->hasTo('jane@example.com'));
 });
 
 test('contact form validates message max length', function () {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\ContactAutoReply;
 use App\Mail\NewContactMessage;
 use App\Models\Message;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,18 +54,29 @@ class ContactController extends Controller
 
         RateLimiter::hit($key, 3600);
 
-        // Send email notifications
-        try {
-            // Notify admin(s)
-            $admins = User::where('is_admin', true)->get();
-            if ($admins->isNotEmpty()) {
-                Mail::to($admins)->queue(new NewContactMessage($message));
-            }
+        // Send email notifications synchronously so delivery does not
+        // depend on a queue worker running on the server. The message is
+        // delivered to the email configured in Site Settings, falling
+        // back to admin users when none is set.
+        $settings = SiteSetting::getInstance();
+        $recipients = $settings->public_email
+            ? [$settings->public_email]
+            : User::where('is_admin', true)->pluck('email')->all();
 
-            // Send auto-reply to sender
-            Mail::to($validated['email'])->queue(new ContactAutoReply($message));
+        if ($recipients !== []) {
+            try {
+                Mail::to($recipients)->send(new NewContactMessage($message));
+            } catch (\Throwable $e) {
+                // Log email failure but don't fail the request; the
+                // message is saved in the admin inbox either way.
+                report($e);
+            }
+        }
+
+        // Send auto-reply to sender
+        try {
+            Mail::to($validated['email'])->send(new ContactAutoReply($message));
         } catch (\Throwable $e) {
-            // Log email failure but don't fail the request
             report($e);
         }
 

@@ -20,6 +20,8 @@ class NewContactMessage extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
+            // Replies from the inbox go straight to the visitor.
+            replyTo: [$this->message->email],
             subject: "New Contact Message: {$this->message->subject}",
         );
     }
