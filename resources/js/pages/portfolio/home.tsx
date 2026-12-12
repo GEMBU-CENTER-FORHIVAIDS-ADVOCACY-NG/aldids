@@ -92,7 +92,7 @@ function DetailRow({
             <span className="flex size-9 shrink-0 items-center justify-center border border-border text-pf-accent">
                 {icon}
             </span>
-            <span className="min-w-0">
+            <span className="min-w-0 flex-1">
                 <span className="block font-mono text-[10px] tracking-[0.18em] text-pf-faint uppercase">
                     {label}
                 </span>
@@ -104,7 +104,7 @@ function DetailRow({
     );
 
     const className =
-        'flex items-center gap-3 border border-border bg-card/40 p-3 transition-colors hover:border-primary/40';
+        'flex items-center gap-4 border-b border-border py-4 transition-colors hover:border-primary/40';
 
     return href ? (
         <a href={href} className={className}>
@@ -201,12 +201,25 @@ export default function Home({
                     }}
                     aria-hidden="true"
                 />
+                {/* Oversized outlined wordmark behind the hero copy */}
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-6 -bottom-10 hidden text-[16rem] leading-none font-bold tracking-tighter text-transparent select-none lg:block"
+                    style={{
+                        WebkitTextStroke: '1px rgba(168, 135, 42, 0.13)',
+                    }}
+                >
+                    {(
+                        settings.site_title?.split(/[—|-]/)[0]?.trim() ||
+                        'ALDIDS'
+                    ).toUpperCase()}
+                </span>
 
-                <div className="relative mx-auto grid max-w-7xl gap-16 px-4 pt-28 pb-20 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:pt-36 lg:pb-28">
-                    {/* Hero copy */}
-                    <div className="lg:col-span-7">
-                        {settings.available_for_hire && (
-                            <FadeIn>
+                <div className="relative mx-auto max-w-7xl px-4 pt-24 pb-16 sm:px-6 lg:px-8 lg:pt-32 lg:pb-20">
+                    {/* Meta row: availability + socials */}
+                    <FadeIn>
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            {settings.available_for_hire ? (
                                 <div className="inline-flex items-center gap-3 border border-primary/30 bg-primary/5 px-3 py-2">
                                     <span className="relative flex size-2">
                                         <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
@@ -217,12 +230,43 @@ export default function Home({
                                             'Available for hire'}
                                     </span>
                                 </div>
-                            </FadeIn>
-                        )}
+                            ) : (
+                                <span />
+                            )}
 
+                            {socialLinks.length > 0 && (
+                                <div className="flex items-center gap-3">
+                                    <span className="hidden font-mono text-[10px] tracking-[0.22em] text-pf-faint uppercase sm:block">
+                                        Find me on
+                                    </span>
+                                    <div className="flex gap-2">
+                                        {socialLinks.map((link) => (
+                                            <a
+                                                key={link.id}
+                                                href={link.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label={link.platform}
+                                                className="flex size-9 items-center justify-center border border-border text-pf-muted transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-pf-accent"
+                                            >
+                                                <SocialIcon
+                                                    platform={link.platform}
+                                                    icon={link.icon}
+                                                />
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </FadeIn>
+
+                    <div className="mt-14 grid gap-16 lg:mt-20 lg:grid-cols-12 lg:items-center lg:gap-12">
+                    {/* Hero copy */}
+                    <div className="lg:col-span-7">
                         <FadeIn delay={90}>
-                            <p className="mt-9 font-mono text-[11px] tracking-[0.28em] text-pf-faint uppercase">
-                                Hello, world{' '}
+                            <p className="font-mono text-[11px] tracking-[0.28em] text-pf-faint uppercase">
+                                {name}{' '}
                                 <span className="mx-2 text-pf-accent">//</span>{' '}
                                 <span className="text-foreground/80">
                                     {role}
@@ -231,13 +275,17 @@ export default function Home({
                         </FadeIn>
 
                         <FadeIn delay={160}>
-                            <h1 className="mt-5 max-w-3xl text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">
+                            <h1 className="mt-6 max-w-3xl text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">
                                 Turning ideas into
                                 <br />
                                 <span className="text-pf-accent">
                                     working software.
                                 </span>
                             </h1>
+                            <div
+                                className="mt-8 h-1 w-20 bg-primary"
+                                aria-hidden="true"
+                            />
                         </FadeIn>
 
                         <FadeIn delay={240}>
@@ -277,34 +325,7 @@ export default function Home({
                             </div>
                         </FadeIn>
 
-                        {socialLinks.length > 0 && (
-                            <FadeIn delay={400}>
-                                <div className="mt-12 flex flex-wrap items-center gap-5">
-                                    <span className="font-mono text-[10px] tracking-[0.22em] text-pf-faint uppercase">
-                                        Find me on
-                                    </span>
-                                    <div className="flex flex-wrap gap-2">
-                                        {socialLinks.map((link) => (
-                                            <a
-                                                key={link.id}
-                                                href={link.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                aria-label={link.platform}
-                                                className="flex size-9 items-center justify-center border border-border text-pf-muted transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-pf-accent"
-                                            >
-                                                <SocialIcon
-                                                    platform={link.platform}
-                                                    icon={link.icon}
-                                                />
-                                            </a>
-                                        ))}
-                                    </div>
-                                </div>
-                            </FadeIn>
-                        )}
-
-                        <FadeIn delay={480}>
+                        <FadeIn delay={400}>
                             <a
                                 href="#about"
                                 className="mt-14 inline-flex items-center gap-3 font-mono text-[10px] tracking-[0.22em] text-pf-faint uppercase transition-colors hover:text-pf-accent"
@@ -326,6 +347,37 @@ export default function Home({
                             />
                         </FadeIn>
                     </div>
+                    </div>
+
+                    {/* Stats strip, anchored to the bottom of the hero */}
+                    {stats.length > 0 && (
+                        <div className="mt-16 border border-border bg-card/30">
+                            <div className="grid grid-cols-2 sm:grid-cols-4">
+                                {stats.map((stat, index) => (
+                                    <div
+                                        key={stat.label}
+                                        className={`px-5 py-8 sm:px-8 sm:py-10 ${
+                                            index % 2 === 1 ? 'border-l' : ''
+                                        } ${index !== 0 ? 'sm:border-l' : ''} ${
+                                            index > 1
+                                                ? 'border-t sm:border-t-0'
+                                                : ''
+                                        }`}
+                                    >
+                                        <div className="text-3xl font-bold tracking-tight sm:text-4xl">
+                                            {stat.value}
+                                            <span className="text-pf-accent">
+                                                {stat.suffix}
+                                            </span>
+                                        </div>
+                                        <div className="mt-2 font-mono text-[10px] tracking-[0.2em] text-pf-faint uppercase">
+                                            {stat.label}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Tech marquee */}
@@ -336,37 +388,11 @@ export default function Home({
                 )}
             </section>
 
-            {/* ============ STATS ============ */}
-            <div className="border-b border-border bg-card/30">
-                <div className="mx-auto grid max-w-7xl grid-cols-2 sm:grid-cols-4">
-                    {stats.map((stat, index) => (
-                        <div
-                            key={stat.label}
-                            className={`px-5 py-8 sm:px-8 sm:py-10 ${
-                                index % 2 === 1 ? 'border-l' : ''
-                            } ${index !== 0 ? 'sm:border-l' : ''} ${
-                                index > 1 ? 'border-t sm:border-t-0' : ''
-                            }`}
-                        >
-                            <div className="text-3xl font-bold tracking-tight sm:text-4xl">
-                                {stat.value}
-                                <span className="text-pf-accent">
-                                    {stat.suffix}
-                                </span>
-                            </div>
-                            <div className="mt-2 font-mono text-[10px] tracking-[0.2em] text-pf-faint uppercase">
-                                {stat.label}
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
             {/* ============ ABOUT ============ */}
             {(settings.about_title || settings.about_body) && (
                 <Section id="about">
                     <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
-                        <div className="lg:col-span-7">
+                        <div className="lg:order-2 lg:col-span-7">
                             <SectionHeading
                                 eyebrow="01 / About"
                                 title={
@@ -389,7 +415,7 @@ export default function Home({
                                     />
                                 )}
 
-                                <div className="mt-9 grid gap-3 sm:grid-cols-2">
+                                <div className="mt-9 grid gap-x-10 sm:grid-cols-2">
                                     {settings.public_email && (
                                         <DetailRow
                                             icon={<Mail className="size-4" />}
@@ -442,7 +468,7 @@ export default function Home({
                             </FadeIn>
                         </div>
 
-                        <div className="lg:col-span-5">
+                        <div className="lg:order-1 lg:col-span-5">
                             <FadeIn direction="right" delay={140}>
                                 <div className="corner-border relative border border-border bg-card/40 p-3">
                                     {settings.profile_photo ? (
@@ -492,22 +518,31 @@ export default function Home({
                         }
                         subtitle="A practical stack built around solving problems, not chasing trends."
                     />
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="border-t border-border">
                         {Object.entries(skills).map(
                             ([category, categorySkills], catIndex) => (
                                 <FadeIn key={category} delay={catIndex * 80}>
-                                    <div className="h-full border border-border bg-card/50 p-6 transition-colors duration-300 hover:border-primary/40">
-                                        <div className="flex items-center justify-between">
-                                            <h3 className="font-mono text-xs font-semibold tracking-[0.2em] text-pf-accent uppercase">
-                                                {category || 'General'}
-                                            </h3>
-                                            <span className="font-mono text-[10px] text-pf-faint">
+                                    <div className="group grid gap-5 border-b border-border py-8 transition-colors duration-300 hover:bg-card/60 lg:grid-cols-[260px_1fr] lg:gap-12 lg:px-4">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <span className="font-mono text-[10px] text-pf-faint">
+                                                    {String(catIndex + 1).padStart(
+                                                        2,
+                                                        '0',
+                                                    )}
+                                                </span>
+                                                <h3 className="mt-2 font-mono text-xs font-semibold tracking-[0.2em] text-pf-accent uppercase">
+                                                    {category || 'General'}
+                                                </h3>
+                                            </div>
+                                            <span className="font-mono text-[10px] text-pf-faint lg:pt-1">
                                                 {String(
                                                     categorySkills.length,
                                                 ).padStart(2, '0')}
+                                                {' skills'}
                                             </span>
                                         </div>
-                                        <div className="mt-6 space-y-4">
+                                        <div className="grid gap-x-12 gap-y-5 sm:grid-cols-2">
                                             {categorySkills.map((skill) => (
                                                 <div key={skill.id}>
                                                     <div className="flex items-center justify-between gap-3 text-sm">
@@ -564,7 +599,7 @@ export default function Home({
                         }
                         subtitle="A few things I've designed, built, and shipped end to end."
                     />
-                    <div className="grid gap-6 lg:grid-cols-3">
+                    <div className="grid gap-6 lg:grid-cols-2">
                         {featuredProjects.map((project, index) => {
                             const isLarge =
                                 index === 0 && featuredProjects.length > 1;
@@ -587,7 +622,10 @@ export default function Home({
                         })}
                     </div>
                     <FadeIn>
-                        <div className="mt-12 flex justify-center">
+                        <div className="mt-14 flex flex-wrap items-center justify-between gap-5 border-t border-border pt-8">
+                            <span className="font-mono text-[10px] tracking-[0.2em] text-pf-faint uppercase">
+                                {projectCount} projects in the archive
+                            </span>
                             <Button asChild variant="outline" size="lg">
                                 <Link href={projectsIndex()}>
                                     Browse all {projectCount} projects
@@ -615,32 +653,37 @@ export default function Home({
                         }
                         subtitle="From first idea to production release — pick the piece you need."
                     />
-                    <div className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="border-t border-border">
                         {services.map((service, index) => (
-                            <FadeIn
-                                key={service.id}
-                                delay={index * 80}
-                                className="group bg-background p-7 transition-colors duration-300 hover:bg-card"
-                            >
-                                <div className="flex items-start justify-between">
-                                    <span className="flex size-12 items-center justify-center border border-primary/30 text-2xl text-pf-accent">
-                                        {service.icon || (
-                                            <Code2 className="size-5" />
-                                        )}
+                            <FadeIn key={service.id} delay={index * 80}>
+                                <Link
+                                    href={contact()}
+                                    className="group grid items-center gap-x-8 gap-y-3 border-b border-border px-2 py-7 transition-colors duration-300 hover:bg-primary/5 sm:px-4 lg:grid-cols-[56px_280px_1fr_48px]"
+                                >
+                                    <div className="flex items-center gap-4">
+                                        <span className="font-mono text-[10px] text-pf-faint">
+                                            {String(index + 1).padStart(2, '0')}
+                                        </span>
+                                        <span className="flex size-11 shrink-0 items-center justify-center border border-primary/30 text-xl text-pf-accent">
+                                            {service.icon || (
+                                                <Code2 className="size-5" />
+                                            )}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-xl font-semibold transition-colors group-hover:text-pf-accent">
+                                        {service.title}
+                                    </h3>
+                                    {service.description ? (
+                                        <p className="max-w-xl text-sm leading-relaxed text-pf-muted">
+                                            {service.description}
+                                        </p>
+                                    ) : (
+                                        <span />
+                                    )}
+                                    <span className="hidden size-11 items-center justify-center justify-self-end border border-border text-pf-accent transition-colors group-hover:border-primary/50 group-hover:bg-primary/10 sm:flex">
+                                        <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                     </span>
-                                    <span className="font-mono text-[10px] text-pf-faint">
-                                        {String(index + 1).padStart(2, '0')}
-                                    </span>
-                                </div>
-                                <h3 className="mt-8 text-xl font-semibold">
-                                    {service.title}
-                                </h3>
-                                {service.description && (
-                                    <p className="mt-3 text-sm leading-relaxed text-pf-muted">
-                                        {service.description}
-                                    </p>
-                                )}
-                                <ArrowUpRight className="mt-8 size-4 text-pf-accent transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-pf-accent" />
+                                </Link>
                             </FadeIn>
                         ))}
                     </div>
@@ -719,7 +762,7 @@ export default function Home({
                                 <div className="space-y-4">
                                     {educations.map((edu, index) => (
                                         <FadeIn key={edu.id} delay={index * 70}>
-                                            <div className="border border-border bg-card/40 p-5 transition-colors hover:border-primary/35">
+                                            <div className="group border-b border-border pb-5 transition-colors hover:border-primary/35">
                                                 <div className="flex items-start gap-4">
                                                     <GraduationCap className="mt-0.5 size-5 shrink-0 text-pf-accent" />
                                                     <div className="min-w-0 flex-1">
@@ -769,7 +812,7 @@ export default function Home({
                                                 (educations.length + index) * 70
                                             }
                                         >
-                                            <div className="border border-border bg-card/40 p-5 transition-colors hover:border-primary/35">
+                                            <div className="group border-b border-border pb-5 transition-colors hover:border-primary/35">
                                                 <div className="flex items-start gap-4">
                                                     <Award className="mt-0.5 size-5 shrink-0 text-pf-accent" />
                                                     <div className="min-w-0 flex-1">
@@ -874,53 +917,60 @@ export default function Home({
             )}
 
             {/* ============ CONTACT CTA ============ */}
-            <section
-                id="contact"
-                className="relative isolate overflow-hidden py-24 sm:py-32"
-            >
-                <GridBackground />
-                <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <section id="contact" className="scroll-mt-20 py-24 sm:py-32">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <FadeIn>
-                        <div className="corner-border relative border border-border bg-card/40 px-6 py-16 text-center sm:px-16 sm:py-24">
-                            <div className="mb-7 font-mono text-[11px] font-semibold tracking-[0.24em] text-pf-accent uppercase">
-                                07 / Contact
-                            </div>
-                            <h2 className="mx-auto max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight sm:text-6xl">
-                                Have something in mind?
-                                <br />
-                                <span className="text-pf-accent">
-                                    Let&apos;s build it.
-                                </span>
-                            </h2>
-                            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-pf-muted sm:text-lg">
-                                Got a project, a question, or just want to say
-                                hello? My inbox is always open.
-                            </p>
-                            <div className="mt-10 flex flex-wrap justify-center gap-4">
-                                <Button
-                                    asChild
-                                    size="lg"
-                                    className="h-12 px-6 tracking-[0.14em] uppercase"
-                                >
-                                    <Link href={contact()}>
-                                        <Send className="mr-2 size-4" />
-                                        Send a message
-                                    </Link>
-                                </Button>
-                                {settings.public_email && (
+                        <div className="corner-border relative overflow-hidden border border-[#26231e] bg-[#26231e] px-6 py-16 text-center sm:px-16 sm:py-24">
+                            <div
+                                className="pointer-events-none absolute inset-0"
+                                style={{
+                                    background:
+                                        'radial-gradient(ellipse at 50% 0%, rgba(201,164,58,0.16), transparent 65%)',
+                                }}
+                                aria-hidden="true"
+                            />
+                            <div className="relative">
+                                <div className="mb-7 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#c4a94d] uppercase">
+                                    07 / Contact
+                                </div>
+                                <h2 className="mx-auto max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight text-[#faf9f6] sm:text-6xl">
+                                    Have something in mind?
+                                    <br />
+                                    <span className="text-[#c4a94d]">
+                                        Let&apos;s build it.
+                                    </span>
+                                </h2>
+                                <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#c9c2b2] sm:text-lg">
+                                    Got a project, a question, or just want to
+                                    say hello? My inbox is always open.
+                                </p>
+                                <div className="mt-10 flex flex-wrap justify-center gap-4">
                                     <Button
                                         asChild
-                                        variant="outline"
                                         size="lg"
-                                        className="h-12 px-6"
+                                        className="h-12 px-6 tracking-[0.14em] uppercase"
                                     >
-                                        <a
-                                            href={`mailto:${settings.public_email}`}
-                                        >
-                                            {settings.public_email}
-                                        </a>
+                                        <Link href={contact()}>
+                                            <Send className="mr-2 size-4" />
+                                            Send a message
+                                        </Link>
                                     </Button>
-                                )}
+                                    {settings.public_email && (
+                                        <Button
+                                            asChild
+                                            variant="outline"
+                                            size="lg"
+                                            className="h-12 max-w-full border-[#faf9f6]/30 bg-transparent px-6 text-[#faf9f6] hover:bg-white/10 hover:text-white"
+                                        >
+                                            <a
+                                                href={`mailto:${settings.public_email}`}
+                                                className="truncate"
+                                            >
+                                                {settings.public_email}
+                                            </a>
+                                        </Button>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </FadeIn>
