@@ -70,6 +70,7 @@ interface ProjectEditProps {
 
 export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
     const [deleteImageId, setDeleteImageId] = useState<number | null>(null);
+    const [removeThumbnailOpen, setRemoveThumbnailOpen] = useState(false);
 
     const form = useForm({
         title: project.title,
@@ -86,6 +87,9 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
             ? project.completed_at.split('T')[0]
             : '',
         skill_ids: project.skills.map((s) => s.id),
+    });
+
+    const thumbnailForm = useForm({
         thumbnail: null as File | null,
     });
 
@@ -99,6 +103,29 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
         form.put(`/admin/projects/${project.id}`, {
             preserveScroll: true,
         });
+    };
+
+    const handleThumbnailUpload = (e: React.FormEvent) => {
+        e.preventDefault();
+        thumbnailForm.post(`/admin/projects/${project.id}/thumbnail`, {
+            preserveScroll: true,
+            onSuccess: () => thumbnailForm.reset('thumbnail'),
+        });
+    };
+
+    const handleSetAsMainImage = (imageId: number) => {
+        router.post(
+            `/admin/projects/${project.id}/thumbnail`,
+            { image_id: imageId },
+            { preserveScroll: true },
+        );
+    };
+
+    const handleRemoveThumbnail = () => {
+        router.delete(`/admin/projects/${project.id}/thumbnail`, {
+            preserveScroll: true,
+        });
+        setRemoveThumbnailOpen(false);
     };
 
     const handleImageUpload = (e: React.FormEvent) => {
@@ -467,6 +494,93 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                     />
                 </form>
 
+                {/* Main Image (Thumbnail) */}
+                <Card>
+                    <CardHeader>
+                        <div className="flex items-center gap-3">
+                            <AdminIconTile icon={ImageIcon} />
+                            <div>
+                                <CardTitle className="text-lg">
+                                    Main Image
+                                </CardTitle>
+                                <p className="text-sm text-muted-foreground">
+                                    Shown on the /projects listing cards and
+                                    at the top of this project's page.
+                                    Separate from the gallery below — or use
+                                    &ldquo;Set as main&rdquo; on a gallery
+                                    image instead of uploading again.
+                                </p>
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {project.thumbnail_url ? (
+                            <div className="relative max-w-md overflow-hidden border border-border">
+                                <img
+                                    src={project.thumbnail_url}
+                                    alt={project.title}
+                                    className="aspect-video w-full object-cover"
+                                />
+                                <span className="absolute bottom-2 left-2 bg-black/60 px-2 py-1 text-xs text-white">
+                                    Current main image
+                                </span>
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">
+                                No main image yet — this project card on
+                                /projects currently shows a placeholder.
+                            </p>
+                        )}
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="thumbnail">
+                                Upload main image
+                            </Label>
+                            <form
+                                onSubmit={handleThumbnailUpload}
+                                className="flex flex-wrap gap-2"
+                            >
+                                <Input
+                                    id="thumbnail"
+                                    type="file"
+                                    accept="image/*"
+                                    className="max-w-sm"
+                                    onChange={(e) =>
+                                        thumbnailForm.setData(
+                                            'thumbnail',
+                                            e.target.files?.[0] || null,
+                                        )
+                                    }
+                                />
+                                <Button
+                                    type="submit"
+                                    disabled={thumbnailForm.processing}
+                                >
+                                    <Upload className="size-4" />
+                                    {project.thumbnail_url
+                                        ? 'Replace'
+                                        : 'Upload'}
+                                </Button>
+                                {project.thumbnail_url && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                            setRemoveThumbnailOpen(true)
+                                        }
+                                    >
+                                        <Trash2 className="size-4" />
+                                        Remove
+                                    </Button>
+                                )}
+                            </form>
+                            <InputError
+                                message={thumbnailForm.errors.thumbnail}
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+
                 {/* Image Gallery */}
                 <Card>
                     <CardHeader>
@@ -507,6 +621,24 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                                         >
                                             <Trash2 className="size-4" />
                                         </Button>
+                                        {project.thumbnail ===
+                                        image.path ? (
+                                            <span className="absolute top-2 left-2 bg-black/60 px-2 py-1 text-xs text-white">
+                                                Main image
+                                            </span>
+                                        ) : (
+                                            <Button
+                                                size="sm"
+                                                className="absolute top-2 left-2 bg-black/60 text-white hover:bg-black/80"
+                                                onClick={() =>
+                                                    handleSetAsMainImage(
+                                                        image.id,
+                                                    )
+                                                }
+                                            >
+                                                Set as main
+                                            </Button>
+                                        )}
                                         {image.caption && (
                                             <p className="absolute right-0 bottom-0 left-0 bg-black/60 p-2 text-xs text-white">
                                                 {image.caption}
@@ -547,6 +679,16 @@ export default function ProjectsEdit({ project, skills }: ProjectEditProps) {
                         </form>
                     </CardContent>
                 </Card>
+
+                <ConfirmDialog
+                    open={removeThumbnailOpen}
+                    onOpenChange={(open) => !open && setRemoveThumbnailOpen(false)}
+                    title="Remove Main Image"
+                    description="Are you sure you want to remove this project's main image? The project card on /projects will show a placeholder until a new one is uploaded."
+                    confirmLabel="Remove"
+                    variant="destructive"
+                    onConfirm={handleRemoveThumbnail}
+                />
 
                 <ConfirmDialog
                     open={deleteImageId !== null}

@@ -25,6 +25,8 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::get('/projects/{project}', [ProjectController::class, 'edit'])->name('projects.edit');
     Route::put('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+    Route::post('/projects/{project}/thumbnail', [ProjectController::class, 'storeThumbnail'])->name('projects.thumbnail.store');
+    Route::delete('/projects/{project}/thumbnail', [ProjectController::class, 'destroyThumbnail'])->name('projects.thumbnail.destroy');
     Route::post('/projects/{project}/images', [ProjectController::class, 'storeImage'])->name('projects.images.store');
     Route::delete('/projects/images/{image}', [ProjectController::class, 'destroyImage'])->name('projects.images.destroy');
 

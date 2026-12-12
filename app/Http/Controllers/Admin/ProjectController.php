@@ -54,6 +54,7 @@ class ProjectController extends Controller
             'title' => 'required|string|max:255',
             'summary' => 'nullable|string|max:500',
             'description' => 'nullable|string',
+            'thumbnail' => 'nullable|image|max:2048',
             'live_url' => 'nullable|url',
             'repo_url' => 'nullable|url',
             'video_url' => 'nullable|url',
@@ -68,6 +69,12 @@ class ProjectController extends Controller
 
         $validated['slug'] = Str::slug($validated['title']);
         $validated['is_featured'] = $request->boolean('is_featured');
+
+        if ($request->hasFile('thumbnail')) {
+            $validated['thumbnail'] = $this->storeOptimizedImage($request->file('thumbnail'), 'projects');
+        } else {
+            unset($validated['thumbnail']);
+        }
 
         $project = Project::create($validated);
 
@@ -125,6 +132,7 @@ class ProjectController extends Controller
             'title' => 'required|string|max:255',
             'summary' => 'nullable|string|max:500',
             'description' => 'nullable|string',
+            'thumbnail' => 'nullable|image|max:2048',
             'live_url' => 'nullable|url',
             'repo_url' => 'nullable|url',
             'video_url' => 'nullable|url',
@@ -136,6 +144,13 @@ class ProjectController extends Controller
             'skill_ids' => 'nullable|array',
             'skill_ids.*' => 'exists:skills,id',
         ]);
+
+        if ($request->hasFile('thumbnail')) {
+            $this->deleteThumbnailFile($project);
+            $validated['thumbnail'] = $this->storeOptimizedImage($request->file('thumbnail'), 'projects');
+        } else {
+            unset($validated['thumbnail']);
+        }
 
         $newSlug = Str::slug($validated['title']);
         if ($newSlug !== $project->slug) {
@@ -173,6 +188,71 @@ class ProjectController extends Controller
 
         return redirect()->route('admin.projects.index')
             ->with('success', 'Project deleted successfully.');
+    }
+
+    /**
+     * Set the project's main image (thumbnail shown on /projects cards).
+     * Accepts either an uploaded file, or an existing gallery image
+     * (`image_id`) to promote to main image without re-uploading it.
+     */
+    public function storeThumbnail(Request $request, Project $project): RedirectResponse
+    {
+        $validated = $request->validate([
+            'thumbnail' => 'nullable|image|max:2048|required_without:image_id',
+            'image_id' => 'nullable|integer|exists:project_images,id|required_without:thumbnail',
+        ]);
+
+        if ($request->hasFile('thumbnail')) {
+            $this->deleteThumbnailFile($project);
+
+            $project->update([
+                'thumbnail' => $this->storeOptimizedImage($request->file('thumbnail'), 'projects'),
+            ]);
+        } else {
+            $image = $project->images()->whereKey($validated['image_id'] ?? null)->first();
+
+            if (! $image) {
+                return back()->withErrors(['image_id' => 'That gallery image does not belong to this project.']);
+            }
+
+            $this->deleteThumbnailFile($project);
+            $project->update(['thumbnail' => $image->path]);
+        }
+
+        $this->clearPortfolioCache();
+
+        return back()->with('success', 'Main image updated successfully.');
+    }
+
+    public function destroyThumbnail(Project $project): RedirectResponse
+    {
+        $this->deleteThumbnailFile($project);
+
+        $project->update(['thumbnail' => null]);
+
+        $this->clearPortfolioCache();
+
+        return back()->with('success', 'Main image removed.');
+    }
+
+    /**
+     * Delete a project's thumbnail file from the public disk. Skipped for
+     * imported absolute URLs, and for gallery images promoted to main
+     * image, whose file is still used by the gallery.
+     */
+    private function deleteThumbnailFile(Project $project): void
+    {
+        if (! $project->thumbnail || Str::startsWith($project->thumbnail, ['http://', 'https://'])) {
+            return;
+        }
+
+        if ($project->images()->where('path', $project->thumbnail)->exists()) {
+            return;
+        }
+
+        if (Storage::disk('public')->exists($project->thumbnail)) {
+            Storage::disk('public')->delete($project->thumbnail);
+        }
     }
 
     public function storeImage(Request $request, Project $project): RedirectResponse

@@ -172,6 +172,191 @@ test('admin can delete project image', function () {
     Storage::disk('public')->assertMissing($image->path);
 });
 
+test('admin can create a project with a main thumbnail image', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $file = UploadedFile::fake()->image('cover.jpg', 1200, 800);
+
+    $response = $this->post(route('admin.projects.store'), [
+        'title' => 'Project With Cover',
+        'status' => 'published',
+        'thumbnail' => $file,
+    ]);
+
+    $response->assertRedirect(route('admin.projects.index'));
+
+    $project = Project::where('title', 'Project With Cover')->first();
+    expect($project->thumbnail)->toStartWith('projects/')
+        ->and($project->thumbnail_url)->not->toBeNull();
+
+    Storage::disk('public')->assertExists($project->thumbnail);
+});
+
+test('admin can update a project thumbnail via the update form', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $project = Project::factory()->create([
+        'thumbnail' => 'projects/old-cover.jpg',
+    ]);
+    Storage::disk('public')->put('projects/old-cover.jpg', 'dummy content');
+
+    $file = UploadedFile::fake()->image('new-cover.jpg', 1200, 800);
+
+    $response = $this->put(route('admin.projects.update', $project), [
+        'title' => $project->title,
+        'status' => 'published',
+        'thumbnail' => $file,
+    ]);
+
+    $response->assertRedirect();
+
+    $project->refresh();
+    expect($project->thumbnail)->not->toBe('projects/old-cover.jpg')
+        ->and($project->thumbnail)->toStartWith('projects/');
+
+    Storage::disk('public')->assertExists($project->thumbnail);
+    Storage::disk('public')->assertMissing('projects/old-cover.jpg');
+});
+
+test('admin can set and replace the main thumbnail image', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $project = Project::factory()->create();
+
+    $file = UploadedFile::fake()->image('cover.jpg', 1200, 800);
+
+    $response = $this->post(route('admin.projects.thumbnail.store', $project), [
+        'thumbnail' => $file,
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $project->refresh();
+    $firstThumbnail = $project->thumbnail;
+    expect($firstThumbnail)->toStartWith('projects/');
+    Storage::disk('public')->assertExists($firstThumbnail);
+
+    $replacement = UploadedFile::fake()->image('cover-2.jpg', 1200, 800);
+
+    $this->post(route('admin.projects.thumbnail.store', $project), [
+        'thumbnail' => $replacement,
+    ])->assertRedirect();
+
+    $project->refresh();
+    expect($project->thumbnail)->not->toBe($firstThumbnail);
+    Storage::disk('public')->assertExists($project->thumbnail);
+    Storage::disk('public')->assertMissing($firstThumbnail);
+});
+
+test('admin can promote a gallery image to the main thumbnail', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $project = Project::factory()->create();
+    $image = $project->images()->create([
+        'path' => 'projects/gallery-shot.jpg',
+        'caption' => 'Screenshot',
+        'sort_order' => 1,
+    ]);
+    Storage::disk('public')->put($image->path, 'dummy content');
+
+    $response = $this->post(route('admin.projects.thumbnail.store', $project), [
+        'image_id' => $image->id,
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    expect($project->refresh()->thumbnail)->toBe('projects/gallery-shot.jpg');
+    Storage::disk('public')->assertExists('projects/gallery-shot.jpg');
+});
+
+test('admin cannot promote a gallery image from another project', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $project = Project::factory()->create();
+    $otherImage = Project::factory()->create()->images()->create([
+        'path' => 'projects/other.jpg',
+        'sort_order' => 1,
+    ]);
+
+    $response = $this->post(route('admin.projects.thumbnail.store', $project), [
+        'image_id' => $otherImage->id,
+    ]);
+
+    $response->assertSessionHasErrors(['image_id']);
+    expect($project->refresh()->thumbnail)->toBeNull();
+});
+
+test('admin can remove the main thumbnail image', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $project = Project::factory()->create([
+        'thumbnail' => 'projects/cover.jpg',
+    ]);
+    Storage::disk('public')->put('projects/cover.jpg', 'dummy content');
+
+    $response = $this->delete(route('admin.projects.thumbnail.destroy', $project));
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    expect($project->refresh()->thumbnail)->toBeNull();
+    Storage::disk('public')->assertMissing('projects/cover.jpg');
+});
+
+test('removing a promoted thumbnail keeps the gallery file', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $project = Project::factory()->create();
+    $image = $project->images()->create([
+        'path' => 'projects/shared.jpg',
+        'sort_order' => 1,
+    ]);
+    $project->update(['thumbnail' => $image->path]);
+    Storage::disk('public')->put($image->path, 'dummy content');
+
+    $this->delete(route('admin.projects.thumbnail.destroy', $project))
+        ->assertRedirect();
+
+    expect($project->refresh()->thumbnail)->toBeNull();
+    Storage::disk('public')->assertExists('projects/shared.jpg');
+});
+
+test('thumbnail upload validates image files', function () {
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $project = Project::factory()->create();
+
+    $response = $this->post(route('admin.projects.thumbnail.store', $project), [
+        'thumbnail' => UploadedFile::fake()->create('document.txt', 10, 'text/plain'),
+    ]);
+
+    $response->assertSessionHasErrors(['thumbnail']);
+});
+
 test('slug is auto-generated from title', function () {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin);

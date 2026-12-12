@@ -93,6 +93,7 @@ export default function ProjectsCreate({ skills }: ProjectsCreateProps) {
         started_at: '',
         completed_at: '',
         skill_ids: [] as number[],
+        thumbnail: null as File | null,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -336,6 +337,33 @@ export default function ProjectsCreate({ skills }: ProjectsCreateProps) {
                                         </div>
                                         <InputError
                                             message={form.errors.video_url}
+                                        />
+                                    </div>
+
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="thumbnail">
+                                            Main Image (Thumbnail)
+                                        </Label>
+                                        <Input
+                                            id="thumbnail"
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'thumbnail',
+                                                    e.target.files?.[0] ||
+                                                        null,
+                                                )
+                                            }
+                                        />
+                                        <p className="text-xs text-muted-foreground">
+                                            Shown on the project card on
+                                            /projects. Optional — you can
+                                            also add or replace it later
+                                            from Edit &rarr; Main Image.
+                                        </p>
+                                        <InputError
+                                            message={form.errors.thumbnail}
                                         />
                                     </div>
                                 </>
