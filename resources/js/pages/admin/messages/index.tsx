@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePoll } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import { Download, Eye, Search, Send, Star, Trash2 } from 'lucide-react';
 import { NewBadge, SpamBadge } from '@/components/admin/admin-badges';
@@ -63,6 +63,11 @@ export default function MessagesIndex({
     const [search, setSearch] = useState(filters.search || '');
     const [composeOpen, setComposeOpen] = useState(false);
 
+    // Auto-refresh the inbox instead of relying on queued jobs/workers:
+    // new contact submissions appear here within ~15 seconds. Polling
+    // pauses while the tab is hidden and preserves local UI state.
+    usePoll(15000);
+
     const handleDelete = (id: number) => {
         router.delete(`/admin/messages/${id}`, {
             onSuccess: () => setDeleteId(null),
@@ -103,7 +108,7 @@ export default function MessagesIndex({
                 <AdminPageHeader
                     eyebrow="Inbox"
                     title="Messages"
-                    description="View contact form submissions"
+                    description="View contact form submissions (auto-refreshes every 15 seconds)"
                     actions={
                         <>
                             <Button

@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, usePage, usePoll } from '@inertiajs/react';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -12,6 +12,11 @@ import type { NavItem } from '@/types';
 export function NavMain({ items }: { items: NavItem[] }) {
     const { isCurrentUrl } = useCurrentUrl();
     const { unreadMessagesCount } = usePage().props;
+
+    // Keep the unread Messages badge fresh on every admin page with a
+    // lightweight partial reload of just the shared count — no queue
+    // worker or WebSocket server needed.
+    usePoll(30000, { only: ['unreadMessagesCount'] });
 
     return (
         <SidebarGroup className="px-2 py-0">
